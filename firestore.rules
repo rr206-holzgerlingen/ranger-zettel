@@ -64,7 +64,7 @@ service cloud.firestore {
     // Vergangene Programme ohne Team, Leiter und Notizen
     match /archiv/{id} {
       allow read, delete: if drin();
-      allow create, update: if drin() && request.resource.data.keys().hasOnly(['titel', 'stufen', 'g', 'kat', 'ort', 'ablauf', 'material', 'zutaten', 'basis', 'schritte', 'aufgaben', 'personen', 'rueck', 'jahr']);
+      allow create, update: if drin() && request.resource.data.keys().hasOnly(['titel', 'stufen', 'g', 'kat', 'ort', 'ablauf', 'material', 'zutaten', 'basis', 'schritte', 'aufgaben', 'personen', 'rueck', 'jahr', 'tr']);
     }
     match /einstellungen/{id} {
       allow read: if drin();
