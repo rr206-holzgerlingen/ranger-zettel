@@ -1,7 +1,7 @@
 /* Verbindung zu Firebase: Anmeldung, Rechte und Daten. Die App selbst steht in index.html. */
 window.RR = (() => {
   const FB = 'https://www.gstatic.com/firebasejs/13.5.1/', C = window.RR_CONFIG || {}, KAL = window.RR_KALENDER || {};
-  let fs, au, store, auth, user = null, fertig, zu = false, zug = null;
+  let fs, au, store, auth, user = null, fertig, zu = false, zug = null, liest = false;
   const da = new Promise(r => fertig = r), ich = { admin: false, person: '', team: '', sl: '', gruender: false };
   const mailVon = u => String(u?.email || '').toLowerCase();
 
@@ -70,7 +70,7 @@ window.RR = (() => {
     }
     const stand = JSON.stringify(ich);
     fs.onSnapshot(p, q => {
-      if (q.metadata.fromCache) return; if (!q.exists()) return location.reload();
+      if (q.metadata.fromCache || liest) return; if (!q.exists()) return location.reload();
       const d = q.data(); if (JSON.stringify({ admin: d.admin === true, person: d.person || '', team: d.team || '', sl: d.sl || '', gruender: false }) !== stand) location.reload();
     }, () => { });
     if (ich.admin) await new Promise(ok => horch(() => fs.collection(store, 'zugang'), q => { zug = new Map(q.docs.map(d => [d.data().person, { mail: d.id, ...d.data() }])); zugNeu.forEach(f => f()); ok() }, () => ok()));
@@ -137,10 +137,16 @@ window.RR = (() => {
   /* Einlesen einer Sicherung: überschreibt gleiche Einträge, löscht nichts. Pläne nur vom eigenen Team */
   async function einlesen(j) {
     if (j?.rr206 !== 1) throw { text: 'Das ist keine Datei aus dieser App.' }; netz();
+    liest = true; try { await uebernehmen(j) } finally { liest = false }
+  }
+  async function uebernehmen(j) {
     const teile = async l => { for (let i = 0; i < l.length; i += 20) { const b = fs.writeBatch(store); l.slice(i, i + 20).forEach(([p, d]) => b.set(pfad(p), d)); await b.commit() } }, von = (c, f = d => d) => Object.entries(j[c] || {}).map(([id, d]) => [c + '/' + id, f(d)]);
     await teile(von('teams', teamDaten));
-    const L = Object.entries(j.leiter || {}), wir = ich.person || (L.find(([, l]) => l.mail === mailVon(user)) || L.find(([, l]) => hatAdmin(l)) || [])[0];
-    for (const [id, l] of L) await leiterSetzen(id, { ...l, ...(id === wir && { mail: mailVon(user), ...(ich.gruender && { admin: true }) }) });
+    const L = Object.entries(j.leiter || {}), wir = (j.leiter?.[ich.person] && ich.person) || (L.find(([, l]) => l.mail === mailVon(user)) || L.find(([, l]) => hatAdmin(l)) || [])[0];
+    /* Wer leer angefangen hat, wird mit der eigenen Person aus der Datei zusammengelegt und behält den eingetippten Namen */
+    const vor = ich.person && wir && wir !== ich.person ? ich.person : '', ich0 = vor ? (await fs.getDoc(pfad('leiter/' + vor))).data() : null;
+    for (const [id, l] of L) await leiterSetzen(id, { ...l, ...(id === wir && { mail: mailVon(user), ...(ich0?.name && { name: ich0.name }), ...((ich.gruender || ich.admin) && { admin: true }) }) });
+    if (vor) await fs.deleteDoc(pfad('leiter/' + vor));
     const team = j.leiter?.[wir]?.team || ich.team;
     await teile([...von('termine'), ...von('dienste'), ...von('ideen'), ...von('archiv')]);
     await teile(von('plaene').filter(([, d]) => d.team && d.team === team));
