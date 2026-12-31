@@ -168,33 +168,37 @@
    ]
   },
   "n_eierspeise": {
-   "titel": "Fitness und Eierspeise",
+   "titel": "Fitness Eierspeise",
    "stufen": [
     "kundschafter"
    ],
    "g": "a",
    "kat": "Feuer und Kochen",
    "ort": "egal",
-   "text": "Erst Sport, danach gemeinsam eine Eierspeise kochen.",
-   "material": "Große Pfannen\nKocher oder Feuer\nSchneidebretter\nMesser\n1 Teller pro Person\n1 Gabel pro Person",
+   "text": "Große Eierspeise mit viel Gemüse. Bacon und Schinken für Vegetarier getrennt braten.",
+   "material": "Große Pfannen\nKocher oder Feuer\nSchneidebretter\nMesser\nSchüssel und Schneebesen\n1 Teller pro Person\n1 Gabel pro Person",
    "wer": "Hirsche",
    "dauer": 90,
    "ablauf": [
     {
-     "min": 40,
-     "was": "Fitness: Zirkeltraining in Gruppen"
+     "min": 15,
+     "was": "Feuer oder Kocher vorbereiten"
     },
     {
-     "min": 30,
-     "was": "Gemüse schneiden, Eierspeise kochen"
+     "min": 25,
+     "was": "Gemüse schneiden, Eier verquirlen"
     },
     {
      "min": 20,
+     "was": "Anbraten und stocken lassen"
+    },
+    {
+     "min": 30,
      "was": "Essen und aufräumen"
     }
    ],
-   "zutaten": "Eier\nMilch\nZwiebeln\nPaprika\nGeriebener Käse\nÖl\nSalz und Pfeffer\nBrot",
-   "schritte": "1. Zwiebeln und Paprika anbraten.\n2. Eier mit Milch, Salz und Pfeffer verquirlen und dazugeben.\n3. Unter Rühren stocken lassen, Käse darüberstreuen."
+   "zutaten": "Eier\nZwiebeln\nKnoblauch\nPaprika\nGetrocknete Tomaten\nSalz und Pfeffer\nOliven\nRührei-Gewürz\nOlivenöl\nSchnittlauch\nPetersilie\nBacon\nSchinken\nKäse\nBohnen und Mais\nTomaten",
+   "schritte": "1. Bacon und Schinken in Olivenöl anbraten, Zwiebeln, Knoblauch und Paprika dazugeben.\n2. Getrocknete Tomaten, Oliven, Bohnen, Mais und Tomaten unterrühren.\n3. Eier mit Salz, Pfeffer und Rührei-Gewürz verquirlen, darübergießen und stocken lassen.\n4. Käse darüberstreuen, mit Schnittlauch und Petersilie servieren."
   },
   "n_fackeln": {
    "titel": "Fackelwanderung mit selbst gebauten Fackeln",
