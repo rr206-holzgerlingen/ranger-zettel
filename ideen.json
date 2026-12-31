@@ -122,7 +122,7 @@
    "kat": "Basteln und Werken",
    "ort": "egal",
    "text": "Schichten von unten nach oben: Watte, Kohle, Sand, Kies. Das Wasser wird klarer, aber nicht keimfrei, also nicht trinken.",
-   "material": "1 leere PET-Flasche pro 2 Personen\nWatte\nHolzkohle\nSand\nKies\nMesser\nEimer mit Schmutzwasser",
+   "material": "Leere PET-Flaschen, eine für zwei\nWatte\nHolzkohle\nSand\nKies\nMesser\nEimer mit Schmutzwasser",
    "wer": "Hirsche",
    "dauer": 90,
    "ablauf": [
@@ -176,7 +176,7 @@
    "kat": "Feuer und Kochen",
    "ort": "egal",
    "text": "Erst Sport, danach gemeinsam eine Eierspeise kochen.",
-   "material": "1 große Pfanne pro 5 Personen\nKocher oder Feuer\nSchneidebretter\nMesser\n1 Teller pro Person\n1 Gabel pro Person",
+   "material": "Große Pfannen\nKocher oder Feuer\nSchneidebretter\nMesser\n1 Teller pro Person\n1 Gabel pro Person",
    "wer": "Hirsche",
    "dauer": 90,
    "ablauf": [
@@ -205,7 +205,7 @@
    "kat": "Natur und Wald",
    "ort": "draussen",
    "text": "Einen Stock nehmen, mit Tuch umwickeln und das Tuch in Wachs tunken. Danach mit den Fackeln loswandern.\nWachs nur im Wasserbad schmelzen, nie direkt über der Flamme. Vorher prüfen, ob im Wald offenes Feuer erlaubt ist.",
-   "material": "1 dicker Stock pro Person\nBaumwolltuch\nDraht\nWachsreste\nTopf fürs Wasserbad\nLöschwasser\nHandschuhe",
+   "material": "Dicke Stöcke\nBaumwolltuch\nDraht\nWachsreste\nTopf fürs Wasserbad\nLöschwasser\nHandschuhe",
    "wer": "Hirsche",
    "saison": "kalt",
    "dauer": 90,
@@ -374,7 +374,7 @@
    "kat": "Feuer und Kochen",
    "ort": "egal",
    "text": "Das Fleisch bis zum Braten gekühlt halten und ganz durchbraten.",
-   "material": "1 große Pfanne pro 5 Personen\nKühlbox\nSchneidebretter\nMesser\nAlufolie oder Servietten",
+   "material": "Große Pfannen\nKühlbox\nSchneidebretter\nMesser\nAlufolie oder Servietten",
    "wer": "Hirsche",
    "dauer": 90,
    "ablauf": [
@@ -498,7 +498,7 @@
    "ort": "draussen",
    "tr": "team",
    "text": "Kleine Gruppen werden im Wald ausgesetzt und finden mit Karte und Kompass zurück. Jede Gruppe hat ein Handy und eine Notfallnummer, die Eltern wissen Bescheid.",
-   "material": "1 Karte pro 4 Personen\n1 Kompass pro 4 Personen\n1 geladenes Handy pro 4 Personen\n1 Stirnlampe pro Person\nErste-Hilfe-Tasche\nFahrer mit Autos",
+   "material": "1 Karte pro 4 Personen\n1 Kompass pro 4 Personen\nGeladene Handys, eins je Gruppe\n1 Stirnlampe pro Person\nErste-Hilfe-Tasche\nFahrer mit Autos",
    "wer": "Hirsche",
    "dauer": 120,
    "ablauf": [
@@ -639,7 +639,7 @@
    "kat": "Basteln und Werken",
    "ort": "draussen",
    "text": "1. Ein Loch durch den Korken bohren und das Ventil hindurchstecken.\n2. Die Flasche etwa zu einem Drittel mit Wasser füllen und den Korken fest hineindrücken.\n3. Mit dem Korken nach unten aufstellen und pumpen, bis sie abhebt.\nNur unbeschädigte PET-Flaschen für Sprudel nehmen. Beim Pumpen Abstand halten, niemand beugt sich über die Rakete.",
-   "material": "1 leere PET-Flasche pro 2 Personen\n1 Korken pro 2 Personen\nVentile von alten Fahrradschläuchen\nBohrer\nLuftpumpe mit langem Schlauch\nWasser\nPappe und Klebeband\nSchutzbrillen",
+   "material": "Leere PET-Flaschen, eine für zwei\n1 Korken pro 2 Personen\nVentile von alten Fahrradschläuchen\nBohrer\nLuftpumpe mit langem Schlauch\nWasser\nPappe und Klebeband\nSchutzbrillen",
    "wer": "Hirsche",
    "saison": "warm",
    "dauer": 90,
@@ -807,7 +807,7 @@
    "kat": "Feuer und Kochen",
    "ort": "egal",
    "text": "Tortillas mit Käse füllen, zusammenklappen und in der Pfanne braten. Mit Tomatensoße und Pizzabelag heißen sie Pizzadillas.",
-   "material": "1 große Pfanne pro 5 Personen\nKocher oder Feuer\nPfannenwender\nSchneidebretter\nMesser",
+   "material": "Große Pfannen\nKocher oder Feuer\nPfannenwender\nSchneidebretter\nMesser",
    "wer": "Hirsche",
    "dauer": 90,
    "ablauf": [
