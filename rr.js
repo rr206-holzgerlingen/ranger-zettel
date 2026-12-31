@@ -41,7 +41,9 @@ window.RR = (() => {
   const verboten = e => e?.code === 'permission-denied';
   async function start() {
     if (!C.apiKey) return tor('Die App ist noch nicht eingerichtet. Es fehlen die Zugangsdaten von Firebase in config.js.');
-    const [app, a, f] = await laden(); au = a; fs = f;
+    const [app, a, f] = await laden(); au = a; fs = zaehlend(f);
+    /* Ist das Tageskontingent leer, meldet Firestore keinen Fehler an die App, sondern nur ins Protokoll und versucht es weiter */
+    app.onLog?.(p => { if (/resource.exhausted|maximum backoff/i.test(p.message || '')) grenzeVoll() }, { level: 'error' });
     const A = app.initializeApp(C);
     try { store = fs.initializeFirestore(A, { ignoreUndefinedProperties: true, localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) }) }
     catch { store = fs.getFirestore(A) }
@@ -92,12 +94,24 @@ window.RR = (() => {
     el('rr-o').onclick = async () => { const p = l.find(q => q.id === el('rr-w').value), { id, ...d } = p; await leiterSetzen(id, { ...d, admin: true, mail: mailVon(user) }); location.reload() };
   }
 
+  /* ---------- Zählen für die Tagesgrenze ----------
+     Jedes Gerät zählt ungefähr mit und meldet es gesammelt in nutzung/<Tag>. Googles Tag wechselt um Mitternacht in Kalifornien */
+  const zahl = { l: 0, s: 0 }; let nutz = null, vollSeit = '', zAus = false, sagVoll; const vollP = new Promise(r => sagVoll = r);
+  const gTag = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Los_Angeles' });
+  function freiAb() { const [h, m] = new Date().toLocaleTimeString('de-DE', { timeZone: 'America/Los_Angeles', hour: '2-digit', minute: '2-digit' }).split(':').map(Number); return new Date(Math.round((Date.now() + (1440 - h * 60 - m) * 6e4) / 9e5) * 9e5).toLocaleTimeString('de-DE', { hour: 'numeric', minute: '2-digit' }) }
+  function grenzeVoll() { if (vollSeit) return; vollSeit = gTag(); sagVoll(); dispatchEvent(new Event('rr-grenze')) }
+  /* Bei voller Grenze wartet die App nicht auf den Server. Firestore merkt sich die Änderung und reicht sie nach */
+  const warte = (n, p) => { zahl.s += n; zahl.l++; p.catch(e => { if (e?.code === 'resource-exhausted') grenzeVoll() }); return Promise.race([p, vollP]) };
+  const zaehlend = f => ({ ...f, setDoc: (...a) => warte(1, f.setDoc(...a)), updateDoc: (...a) => warte(1, f.updateDoc(...a)), deleteDoc: (...a) => warte(1, f.deleteDoc(...a)), writeBatch: s => { const b = f.writeBatch(s); let n = 0; return { set: (...a) => { n++; b.set(...a) }, update: (...a) => { n++; b.update(...a) }, delete: (...a) => { n++; b.delete(...a) }, commit: () => warte(n, b.commit()) } }, roh: f });
+  async function melden() { if (zAus || vollSeit || !navigator.onLine || !(zahl.l + zahl.s)) return; const { l, s } = zahl; zahl.l = zahl.s = 0; if (nutz) { nutz.l += l; nutz.s += s } try { await fs.roh.setDoc(pfad('nutzung/' + gTag()), { l: fs.increment(l), s: fs.increment(s + 1) }, { merge: true }) } catch (e) { if (verboten(e)) zAus = true } }
+  async function nutzungLaden(adm) { await melden(); setInterval(melden, 6e5); document.addEventListener('visibilitychange', () => { if (document.hidden) melden() }); if (!adm) return; try { const d = await fs.getDoc(pfad('nutzung/' + gTag())); nutz = { l: d.data()?.l || 0, s: d.data()?.s || 0 } } catch { } }
+
   /* ---------- Daten ---------- */
   /* Ohne Netz nicht speichern: sonst sähe es gespeichert aus, obwohl es noch niemand anderes hat */
   const netz = () => { if (!navigator.onLine) throw { code: 'unavailable' } };
   function horch(ziel, ok, no) {
-    let ab = null, aus = false, mal = 0;
-    const los = () => { if (!aus) ab = fs.onSnapshot(ziel(), s => { if (!s.metadata.fromCache) mal = 0; ok(s) }, e => { if (!verboten(e) || ++mal > 3) return no?.(e); setTimeout(los, 1500 * mal) }) };
+    let ab = null, aus = false, mal = 0, erst = true;
+    const los = () => { if (!aus) ab = fs.onSnapshot(ziel(), s => { if (!s.metadata.fromCache) mal = 0; if (erst) zahl.l += (s.docs?.length || 0) + 2; else if (!s.metadata.fromCache && !s.metadata.hasPendingWrites) zahl.l += s.docChanges?.().length || 1; erst = false; ok(s) }, e => { if (!verboten(e) || ++mal > 3) return no?.(e); setTimeout(los, 1500 * mal) }) };
     los(); return () => { aus = true; ab?.() };
   }
   const zugNeu = [], hatAdmin = l => l.admin === true || ['Hauptstammleitung', 'Stammwart'].includes(l.rolle);
@@ -166,6 +180,7 @@ window.RR = (() => {
     ich, db: async () => (await da, db), get mail() { return mailVon(user) }, kalenderAn: !!(KAL.key && KAL.id), kalender, einlesen,
     /* Wechselt ein Team die Stufe, müssen seine Zugänge nachziehen, damit der neue Stammleiter sie verwalten kann */
     stufenAuffrischen: async () => { if (!ich.admin || !navigator.onLine || !zug) return; for (const z of [...zug.values()]) { const s = stufeVon(z.team); if (z.stufe !== s) await fs.updateDoc(pfad('zugang/' + z.mail), { stufe: s }) } },
+    voll: () => !!vollSeit && vollSeit === gTag(), frei: freiAb, nutzungLaden, nutzung: () => nutz && !zAus ? { l: nutz.l + zahl.l, s: nutz.s + zahl.s } : null,
     /* Erst die neuen Ideen schreiben, dann die alten löschen: bricht es ab, fehlt nichts */
     ideenNeu: async (neu, alt) => { netz(); const l = [...Object.entries(neu).map(([i, d]) => ['ideen/' + i, d]), ...alt.filter(i => !(i in neu)).map(i => ['ideen/' + i, null])]; for (let i = 0; i < l.length; i += 20) { const b = fs.writeBatch(store); for (const [p, d] of l.slice(i, i + 20)) d ? b.set(pfad(p), d) : b.delete(pfad(p)); await b.commit() } },
     abmelden: async () => { await au.signOut(auth); location.reload() },
