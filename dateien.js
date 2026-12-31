@@ -19,12 +19,14 @@ async function klein(f) {
   return new Promise((ok, no) => c.toBlob(q => q ? ok(q) : no({ art: 'art' }), 'image/jpeg', .85));
 }
 /* da: sagt, ob es die fertige Datei bei der Idee schon gibt */
-export async function hoch(f, titel, da, k) {
+export async function hoch(f, titel, da, k, von) {
   const pdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name); if (!pdf && !f.type.startsWith('image/')) throw { art: 'art' };
   const b = pdf ? new Blob([f], { type: 'application/pdf' }) : await klein(f); if (b.size > MAX) throw { art: 'gross' };
   let n = f.name.replace(/\.[^.]*$/, '').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80); if (!n || !pdf && /^(img|image|bild|photo|foto|dsc|pxl|whatsapp|signal|screenshot)?[\s_\-\d.]*/i.exec(n)[0].length === n.length) n = 'Bild zu ' + titel.replace(/[\\/:*?"<>|]/g, ' ').slice(0, 60);
   n += pdf ? '.pdf' : '.jpg'; if (da(n, b.size)) throw { art: 'doppelt' };
-  const r = await ruf('hoch', { n, k: k || '', t: b.type, d: await b64(b) }); merken(r.id, b); return { i: r.id, n, t: b.type, g: b.size };
+  /* Im Drive steht zusätzlich, zu welcher Idee die Datei gehört und von wem sie kommt. Höchstens 120 Zeichen, so viel nimmt das Skript */
+  const sb = (s, l) => String(s || '').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, l).trim(), a = n.replace(/\.[^.]*$/, ''), dn = [sb(a, 45), a.startsWith('Bild zu ') || a.toLowerCase() === sb(titel, 80).toLowerCase() ? '' : sb(titel, 35), sb(von, 30)].filter(Boolean).join(' - ') + (pdf ? '.pdf' : '.jpg');
+  const r = await ruf('hoch', { n: dn, k: k || '', t: b.type, d: await b64(b) }); merken(r.id, b); return { i: r.id, n, t: b.type, g: b.size, ...(von && { v: von }) };
 }
 export async function hol(x) {
   try { const a = await (await caches.open(C)).match('datei/' + x.i); if (a) return await a.blob() } catch { }
