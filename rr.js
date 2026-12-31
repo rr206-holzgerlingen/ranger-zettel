@@ -1,0 +1,161 @@
+/* Verbindung zu Firebase: Anmeldung, Rechte und Daten. Die App selbst steht in index.html. */
+window.RR = (() => {
+  const FB = 'https://www.gstatic.com/firebasejs/13.5.1/', C = window.RR_CONFIG || {}, KAL = window.RR_KALENDER || {};
+  let fs, au, store, auth, user = null, fertig, zu = false, zug = null;
+  const da = new Promise(r => fertig = r), ich = { admin: false, person: '', team: '', sl: '', gruender: false };
+  const mailVon = u => String(u?.email || '').toLowerCase();
+
+  /* ---------- Anmeldeseite ---------- */
+  const box = document.createElement('div'); box.id = 'rr-tor';
+  box.innerHTML = `<style>#rr-tor{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:linear-gradient(170deg,var(--kopf1),var(--kopf2));color:var(--aufk);text-align:center;overflow:auto}#rr-tor>div{display:grid;gap:18px;justify-items:center;max-width:380px;width:100%}#rr-tor img{width:132px;height:132px}#rr-tor .btn{min-height:52px;padding:10px 26px;border-radius:26px;box-shadow:none}#rr-tor .btn:not(.p){background:#fff;color:#00363b}#rr-tor button:disabled{opacity:.6}#rr-g{display:grid;gap:14px;width:100%;text-align:left;background:var(--bg);color:var(--ink);border-radius:24px;padding:20px}#rr-g .btn{justify-self:start}</style><div><img src="icon.png" alt=""><h1>RR206 Holzgerlingen</h1><p id="rr-t" role="status"></p><button type="button" class="btn" id="rr-b" hidden>Mit Google anmelden</button><div id="rr-g" hidden></div></div>`;
+  const el = i => box.querySelector('#' + i);
+  function tor(text, knopf) {
+    if (text) document.querySelectorAll('dialog[open]').forEach(d => d.close());
+    box.hidden = !text; el('rr-t').textContent = text || ''; el('rr-b').hidden = !knopf; el('rr-b').textContent = knopf || ''; el('rr-g').hidden = true;
+  }
+  el('rr-b').onclick = async () => {
+    const b = el('rr-b'); b.disabled = true;
+    try {
+      const p = new au.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+      if (user) { user = null; await au.signOut(auth) }
+      zu = false; await au.signInWithPopup(auth, p);
+    } catch (e) {
+      const c = String(e?.code || e?.message || e);
+      if (!auth.currentUser && !c.includes('cancelled-popup')) tor(c.includes('popup-closed') ? 'Das Google-Fenster ging zu, bevor die Anmeldung fertig war. Tippe noch einmal und warte, bis es sich von selbst schließt.'
+        : c.includes('popup-blocked') ? 'Dein Browser hat das Anmeldefenster blockiert. Erlaube es und versuche es noch einmal.'
+        : c.includes('network') ? 'Keine Verbindung. Prüfe dein Netz und versuche es noch einmal.'
+        : c.includes('unauthorized-domain') ? 'Diese Adresse ist in Firebase noch nicht freigegeben: Authentication, Einstellungen, Autorisierte Domains.'
+        : c.includes('operation-not-allowed') || c.includes('configuration-not-found') ? 'Die Google-Anmeldung ist in Firebase noch nicht eingeschaltet.'
+        : 'Die Anmeldung hat nicht geklappt. Versuche es noch einmal. (' + c.replace('auth/', '').slice(0, 60) + ')', 'Mit Google anmelden');
+    } finally { b.disabled = false }
+  };
+
+  /* ---------- Start ---------- */
+  async function laden() {
+    for (;;) {
+      try { return await Promise.all(['app', 'auth', 'firestore'].map(n => import(FB + 'firebase-' + n + '.js'))) }
+      catch { await new Promise(r => { const t = setTimeout(r, 10000); addEventListener('online', () => { clearTimeout(t); r() }, { once: true }) }) }
+    }
+  }
+  const pfad = p => fs.doc(store, ...p.split('/'));
+  const verboten = e => e?.code === 'permission-denied';
+  async function start() {
+    if (!C.apiKey) return tor('Die App ist noch nicht eingerichtet. Es fehlen die Zugangsdaten von Firebase in config.js.');
+    const [app, a, f] = await laden(); au = a; fs = f;
+    const A = app.initializeApp(C);
+    try { store = fs.initializeFirestore(A, { ignoreUndefinedProperties: true, localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) }) }
+    catch { store = fs.getFirestore(A) }
+    auth = au.getAuth(A); auth.languageCode = 'de';
+    au.onAuthStateChanged(auth, async u => {
+      const vorher = user; user = u;
+      if (!u) return tor('Melde dich mit der Google-Adresse an, mit der du angelegt wurdest.', 'Mit Google anmelden');
+      if (vorher && vorher.uid !== u.uid) return location.reload();
+      tor('Einen Moment …');
+      try { await rein() } catch (e) { tor(verboten(e) ? kein() : 'Keine Verbindung zur Datenbank. Prüfe dein Netz und öffne die App noch einmal.', verboten(e) ? 'Anderes Konto wählen' : '') }
+    });
+  }
+  const kein = () => `${mailVon(user)} hat noch keinen Zugang. Schick diese Adresse der Person, die die App verwaltet. Sie kann dich dann anlegen.`;
+  /* Rechte stehen in zugang/<adresse>. Der Gründer kommt auch ohne Eintrag hinein, seine Adresse steht in den Regeln. */
+  async function rein() {
+    const p = pfad('zugang/' + mailVon(user)); let s;
+    try { s = await fs.getDocFromServer(p) } catch (e) { if (verboten(e)) throw e; s = await fs.getDoc(p) }
+    if (s.exists()) {
+      const d = s.data(); Object.assign(ich, { admin: d.admin === true, person: d.person || '', team: d.team || '', sl: d.sl || '' });
+      if (!d.seit && navigator.onLine) fs.updateDoc(p, { seit: heute() }).catch(() => { });
+    } else {
+      /* Ohne Eintrag darf hier nur der Gründer lesen */
+      const l = await fs.getDocsFromServer(fs.collection(store, 'leiter')); ich.admin = ich.gruender = true;
+      if (l.empty) return neustart();
+      return zuordnen(l.docs.map(d => ({ id: d.id, ...d.data() })));
+    }
+    const stand = JSON.stringify(ich);
+    fs.onSnapshot(p, q => {
+      if (q.metadata.fromCache) return; if (!q.exists()) return location.reload();
+      const d = q.data(); if (JSON.stringify({ admin: d.admin === true, person: d.person || '', team: d.team || '', sl: d.sl || '', gruender: false }) !== stand) location.reload();
+    }, () => { });
+    if (ich.admin) await new Promise(ok => horch(() => fs.collection(store, 'zugang'), q => { zug = new Map(q.docs.map(d => [d.data().person, { mail: d.id, ...d.data() }])); zugNeu.forEach(f => f()); ok() }, () => ok()));
+    tor(''); fertig();
+  }
+  const heute = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') };
+  /* Erster Start: Daten aus dem Entwurf oder leer */
+  function neustart() {
+    tor('Willkommen! Die Datenbank ist noch leer.'); const g = el('rr-g'); g.hidden = false;
+    g.innerHTML = '<p><b>Daten aus dem Entwurf übernehmen</b><br>Wähl die Datei „RR206 Daten“, die du bekommen hast.</p><span class="btn p up"><span id="rr-dn">Datei wählen</span><input type="file" id="rr-d" accept=".json,application/json" aria-label="Datei wählen"></span><p><b>Oder leer anfangen</b></p><label>Dein Vor- und Nachname<input id="rr-n" maxlength="60"></label><button type="button" class="btn" id="rr-l" style="box-shadow:var(--up1)">Leer anfangen</button><p class="err" id="rr-e" role="alert"></p>';
+    const er = t => el('rr-e').textContent = t;
+    el('rr-d').onchange = async e => { const f = e.target.files[0]; if (!f) return; el('rr-dn').textContent = 'Wird übernommen …'; er(''); try { await einlesen(JSON.parse(await f.text())); location.reload() } catch (x) { el('rr-dn').textContent = 'Datei wählen'; er(x?.text || 'Das hat nicht geklappt. Ist es die richtige Datei?') } };
+    el('rr-l').onclick = async () => { const n = el('rr-n').value.trim(); if (!n) return er('Trag deinen Namen ein.'); try { await leiterSetzen('l' + Date.now().toString(36), { name: n, rolle: 'Teamleiter', admin: true, mail: mailVon(user) }); location.reload() } catch { er('Das hat nicht geklappt. Bitte noch einmal versuchen.') } };
+  }
+  function zuordnen(l) {
+    tor('Zu deiner Adresse gehört noch keine Person.'); const g = el('rr-g'); g.hidden = false; g.innerHTML = '<label>Wer bist du?<select id="rr-w"></select></label><button type="button" class="btn p" id="rr-o">Das bin ich</button>';
+    for (const p of l) { const o = document.createElement('option'); o.value = p.id; o.textContent = p.name; el('rr-w').append(o) }
+    el('rr-o').onclick = async () => { const p = l.find(q => q.id === el('rr-w').value), { id, ...d } = p; await leiterSetzen(id, { ...d, admin: true, mail: mailVon(user) }); location.reload() };
+  }
+
+  /* ---------- Daten ---------- */
+  /* Ohne Netz nicht speichern: sonst sähe es gespeichert aus, obwohl es noch niemand anderes hat */
+  const netz = () => { if (!navigator.onLine) throw { code: 'unavailable' } };
+  function horch(ziel, ok, no) {
+    let ab = null, aus = false, mal = 0;
+    const los = () => { if (!aus) ab = fs.onSnapshot(ziel(), s => { if (!s.metadata.fromCache) mal = 0; ok(s) }, e => { if (!verboten(e) || ++mal > 3) return no?.(e); setTimeout(los, 1500 * mal) }) };
+    los(); return () => { aus = true; ab?.() };
+  }
+  const zugNeu = [], hatAdmin = l => l.admin === true || ['Hauptstammleitung', 'Stammwart'].includes(l.rolle);
+  const zugDaten = (id, l, alt) => ({ person: id, admin: hatAdmin(l), sl: l.rolle === 'Stammleiter' && l.stufe || '', team: l.team || '', ...(alt?.seit && { seit: alt.seit }), ...(alt?.eingeladen && { eingeladen: alt.eingeladen }) });
+  /* Person und Zugang gehören zusammen, die Adresse steht nur im Zugang */
+  async function leiterSetzen(id, { mail, seit, eingeladen, ...d }) {
+    netz(); const b = fs.writeBatch(store), alt = zug?.get(id), m = String(mail || '').trim().toLowerCase();
+    b.set(pfad('leiter/' + id), d);
+    if (alt && alt.mail !== m) b.delete(pfad('zugang/' + alt.mail));
+    if (m) b.set(pfad('zugang/' + m), zugDaten(id, d, alt?.mail === m ? alt : null));
+    await b.commit();
+  }
+  const teamDaten = d => ({ ...d, stufen: [...new Set([d.stufe, ...(d.wechsel || []).map(w => w.stufe)].filter(Boolean))] });
+  const db = {
+    doc: p => {
+      const [c, id] = p.split('/');
+      return {
+        set: async d => { netz(); if (c === 'leiter') return leiterSetzen(id, d); return fs.setDoc(pfad(p), c === 'teams' ? teamDaten(d) : d) },
+        update: async d => { netz(); return fs.updateDoc(pfad(p), d) },
+        delete: async () => { netz(); if (c !== 'leiter') return fs.deleteDoc(pfad(p)); const b = fs.writeBatch(store), z = zug?.get(id); b.delete(pfad(p)); if (z) b.delete(pfad('zugang/' + z.mail)); return b.commit() }
+      };
+    },
+    collection: c => ({
+      onSnapshot: (ok, no) => {
+        const doc = d => ({ id: d.id, data: () => d.data() }), K = () => fs.collection(store, c);
+        if (c === 'plaene') {
+          /* Nur abfragen, was die Regeln erlauben: eigenes Team, dazu die Stufe des Stammleiters */
+          const F = [ich.team && ['team', ich.team], ich.sl && ['stufe', ich.sl]].filter(Boolean), T = F.map(() => null);
+          if (!F.length) { ok({ docs: [] }); return }
+          F.forEach(([k, w], i) => horch(() => fs.query(K(), fs.where(k, '==', w)), s => { T[i] = s.docs; if (T.every(Boolean)) ok({ docs: [...new Map(T.flat().map(d => [d.id, doc(d)])).values()] }) }, no));
+        } else if (c === 'leiter') {
+          let letzt = null; const los = () => letzt && ok({ docs: letzt.map(d => { const z = zug?.get(d.id); return { id: d.id, data: () => ({ ...d.data(), ...(z && { mail: z.mail, seit: z.seit, eingeladen: z.eingeladen }) }) } }) });
+          zugNeu.push(los); horch(K, s => { letzt = s.docs; los() }, no);
+        } else horch(K, s => ok({ docs: s.docs.map(doc) }), no);
+      }
+    })
+  };
+  /* Einlesen einer Sicherung: überschreibt gleiche Einträge, löscht nichts. Pläne nur vom eigenen Team */
+  async function einlesen(j) {
+    if (j?.rr206 !== 1) throw { text: 'Das ist keine Datei aus dieser App.' }; netz();
+    const teile = async l => { for (let i = 0; i < l.length; i += 20) { const b = fs.writeBatch(store); l.slice(i, i + 20).forEach(([p, d]) => b.set(pfad(p), d)); await b.commit() } }, von = (c, f = d => d) => Object.entries(j[c] || {}).map(([id, d]) => [c + '/' + id, f(d)]);
+    await teile(von('teams', teamDaten));
+    const L = Object.entries(j.leiter || {}), wir = ich.person || (L.find(([, l]) => l.mail === mailVon(user)) || L.find(([, l]) => hatAdmin(l)) || [])[0];
+    for (const [id, l] of L) await leiterSetzen(id, { ...l, ...(id === wir && { mail: mailVon(user), ...(ich.gruender && { admin: true }) }) });
+    const team = j.leiter?.[wir]?.team || ich.team;
+    await teile([...von('termine'), ...von('dienste'), ...von('ideen'), ...von('archiv')]);
+    await teile(von('plaene').filter(([, d]) => d.team && d.team === team));
+  }
+  /* Öffentlicher Ranger-Kalender, nur lesen */
+  async function kalender(von, bis) {
+    const q = new URLSearchParams({ key: KAL.key, singleEvents: 'true', orderBy: 'startTime', maxResults: '2500', timeZone: 'Europe/Berlin', timeMin: von + 'T00:00:00Z', timeMax: bis + 'T00:00:00Z' });
+    const a = await fetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(KAL.id)}/events?` + q), j = await a.json().catch(() => ({}));
+    if (!a.ok) throw { code: a.status, text: j?.error?.message || '' }; return j.items || [];
+  }
+  document.addEventListener('DOMContentLoaded', () => { document.body.append(box); tor('Einen Moment …'); start() });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+  return {
+    ich, db: async () => (await da, db), get mail() { return mailVon(user) }, kalenderAn: !!(KAL.key && KAL.id), kalender, einlesen,
+    abmelden: async () => { await au.signOut(auth); location.reload() },
+    eingeladen: id => { const z = zug?.get(id); return z ? fs.updateDoc(pfad('zugang/' + z.mail), { eingeladen: heute() }) : Promise.resolve() }
+  };
+})();

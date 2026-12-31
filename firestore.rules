@@ -1,0 +1,71 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Diese Datei ist öffentlich. Die echte Adresse nur in der Firebase-Konsole eintragen, nicht hier.
+    // Der Gründer kommt immer hinein und legt alle anderen an.
+    function gruenderMail() { return ['DEINE-ADRESSE@gmail.com']; }
+
+    function da() { return request.auth != null && request.auth.token.email_verified == true; }
+    function mail() { return request.auth.token.email.lower(); }
+    function zpfad() { return /databases/$(db)/documents/zugang/$(mail()); }
+    function gruender() { return da() && mail() in gruenderMail(); }
+    function hat() { return da() && exists(zpfad()); }
+    function z() { return get(zpfad()).data; }
+    function drin() { return gruender() || hat(); }
+    function admin() { return gruender() || (hat() && z().admin == true); }
+    // Stammleiter der Stufe s
+    function sl(s) { return hat() && z().sl != '' && z().sl == s; }
+    function nur(felder) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(felder); }
+
+    // Wer darf hinein? Dokumentname ist die Google-Adresse. Adressen sieht nur die Verwaltung.
+    match /zugang/{m} {
+      allow read: if admin() || (da() && m == mail());
+      allow create, delete: if admin();
+      allow update: if admin() || (da() && m == mail() && nur(['seit']));
+    }
+    match /leiter/{id} {
+      allow read: if drin();
+      allow write: if admin();
+    }
+    // stufen enthält alle Stufen, in denen das Team war oder sein wird
+    match /teams/{id} {
+      allow read: if drin();
+      allow create: if admin() || (hat() && z().sl in request.resource.data.stufen);
+      allow update: if admin() || (hat() && z().sl in resource.data.stufen && z().sl in request.resource.data.stufen);
+      allow delete: if admin() || (hat() && z().sl in resource.data.stufen);
+    }
+    // Aufgaben am Termin darf abhaken, wer drin ist
+    match /termine/{id} {
+      allow read: if drin();
+      allow create, delete: if admin();
+      allow update: if admin() || (drin() && nur(['aufgaben']));
+    }
+    // Pläne: lesen das eigene Team und der Stammleiter der Stufe, schreiben nur das eigene Team
+    match /plaene/{id} {
+      allow read: if hat() && (resource.data.team == z().team || (z().sl != '' && resource.data.stufe == z().sl));
+      allow create: if hat() && z().team != '' && request.resource.data.team == z().team;
+      allow update: if hat() && z().team != '' && resource.data.team == z().team && request.resource.data.team == z().team;
+      allow delete: if hat() && z().team != '' && resource.data.team == z().team;
+    }
+    // Andacht und Lobpreis: einteilen darf der Stammleiter der Stufe, absagen die eingeteilte Person
+    match /dienste/{id} {
+      allow read: if drin();
+      allow create: if admin() || sl(request.resource.data.stufe);
+      allow update: if admin() || (sl(resource.data.stufe) && sl(request.resource.data.stufe))
+        || (hat() && z().person != '' && resource.data.get('p', '') == z().person && nur(['ab']));
+      allow delete: if admin() || sl(resource.data.stufe);
+    }
+    match /ideen/{id} {
+      allow read, write: if drin();
+    }
+    // Vergangene Programme ohne Team, Leiter und Notizen
+    match /archiv/{id} {
+      allow read, delete: if drin();
+      allow create, update: if drin() && request.resource.data.keys().hasOnly(['titel', 'stufen', 'g', 'kat', 'ort', 'ablauf', 'material', 'zutaten', 'basis', 'schritte', 'aufgaben', 'personen', 'rueck', 'jahr']);
+    }
+    match /einstellungen/{id} {
+      allow read: if drin();
+      allow write: if admin();
+    }
+  }
+}
