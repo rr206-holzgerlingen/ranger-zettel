@@ -19,14 +19,29 @@ service cloud.firestore {
     function meinTeam(t) { return z().sl != '' && t != '' && z().sl in get(/databases/$(db)/documents/teams/$(t)).data.stufen; }
     function slZugang(d) { return hat() && d.admin == false && d.sl == '' && d.get('stufe', '') == z().sl && meinTeam(d.team); }
     function slLeiter(d) { return hat() && d.get('admin', false) == false && d.rolle in ['Teamleiter', 'Co-Leiter'] && meinTeam(d.get('team', '')); }
+    // Einladung einlösen: Der Zugang muss genau dem entsprechen, was in der Einladung steht, und die Einladung muss dabei verschwinden
+    function einladung(c) { return /databases/$(db)/documents/einladungen/$(c); }
+    function einloesen(m, d) {
+      return da() && m == mail() && d.code is string && d.code.size() >= 30 && exists(einladung(d.code)) && !existsAfter(einladung(d.code))
+        && get(einladung(d.code)).data.bis > request.time
+        && d.diff(get(einladung(d.code)).data).affectedKeys().hasOnly(['code', 'n', 'bis']);
+    }
     function nur(felder) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(felder); }
 
     // Wer darf hinein? Dokumentname ist die Google-Adresse. Adressen sieht nur die Verwaltung.
     match /zugang/{m} {
       allow read: if admin() || (da() && m == mail()) || (hat() && z().sl != '' && resource.data.stufe == z().sl);
-      allow create: if admin() || slZugang(request.resource.data);
+      allow create: if admin() || slZugang(request.resource.data) || einloesen(m, request.resource.data);
       allow delete: if admin() || slZugang(resource.data);
       allow update: if admin() || (da() && m == mail() && nur(['seit'])) || (slZugang(resource.data) && slZugang(request.resource.data));
+    }
+    // Persönlicher Link für eine Person. Dokumentname ist der geheime Code, wer ihn kennt, darf genau diese Einladung lesen
+    match /einladungen/{c} {
+      allow get: if da();
+      allow list: if admin() || (hat() && z().sl != '' && resource.data.stufe == z().sl);
+      allow create: if (admin() || slZugang(request.resource.data)) && request.resource.data.bis is timestamp && request.resource.data.bis < request.time + duration.value(15, 'd');
+      allow update: if admin() || (slZugang(resource.data) && slZugang(request.resource.data) && request.resource.data.bis == resource.data.bis);
+      allow delete: if admin() || slZugang(resource.data) || (da() && getAfter(zpfad()).data.get('code', '') == c);
     }
     match /leiter/{id} {
       allow read: if drin();

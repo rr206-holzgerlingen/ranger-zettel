@@ -1,10 +1,17 @@
 /* Verbindung zu Firebase: Anmeldung, Rechte und Daten. Die App selbst steht in index.html. */
 window.RR = (() => {
   const FB = 'https://www.gstatic.com/firebasejs/13.5.1/', C = window.RR_CONFIG || {}, KAL = window.RR_KALENDER || {};
-  let fs, au, store, auth, user = null, fertig, zu = false, zug = null, liest = false, teams = {}, ablage = '';
+  let fs, au, store, auth, user = null, fertig, zu = false, zug = null, liest = false, teams = {}, ablage = '', einl = null, code = '';
   const da = new Promise(r => fertig = r), ich = { admin: false, person: '', team: '', sl: '', gruender: false };
   const ABL = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
   const mailVon = u => String(u?.email || '').toLowerCase();
+
+  /* Persönlicher Link: #e=<Code>. Der Teil nach # geht nicht über das Netz und verschwindet gleich aus der Adresszeile */
+  try {
+    const m = location.hash.match(/^#e=([\w-]{30,60})$/); code = m ? m[1] : sessionStorage.rrCode || '';
+    if (m) { sessionStorage.rrCode = code; history.replaceState(null, '', location.pathname + location.search) }
+  } catch { }
+  const codeWeg = () => { code = ''; try { delete sessionStorage.rrCode } catch { } };
 
   /* ---------- Anmeldeseite ---------- */
   const box = document.createElement('div'); box.id = 'rr-tor';
@@ -51,6 +58,7 @@ window.RR = (() => {
     auth = au.getAuth(A); auth.languageCode = 'de';
     au.onAuthStateChanged(auth, async u => {
       const vorher = user; user = u;
+      if (!u && code) return tor('Du bist eingeladen! Melde dich mit deinem Google-Konto an, dann bist du dabei.', 'Mit Google anmelden');
       if (!u) return tor('Melde dich mit der Google-Adresse an, mit der du angelegt wurdest.', 'Mit Google anmelden');
       if (vorher && vorher.uid !== u.uid) return location.reload();
       tor('Einen Moment …');
@@ -63,9 +71,10 @@ window.RR = (() => {
     const p = pfad('zugang/' + mailVon(user)); let s;
     try { s = await fs.getDocFromServer(p) } catch (e) { if (verboten(e)) throw e; s = await fs.getDoc(p) }
     if (s.exists()) {
-      const d = s.data(); Object.assign(ich, { admin: d.admin === true, person: d.person || '', team: d.team || '', sl: d.sl || '' });
+      codeWeg(); const d = s.data(); Object.assign(ich, { admin: d.admin === true, person: d.person || '', team: d.team || '', sl: d.sl || '' });
       if (!d.seit && navigator.onLine) fs.updateDoc(p, { seit: heute() }).catch(() => { });
-    } else {
+    } else if (code) return einloesen();
+    else {
       /* Ohne Eintrag darf hier nur der Gründer lesen */
       const l = await fs.getDocsFromServer(fs.collection(store, 'leiter')); ich.admin = ich.gruender = true;
       if (l.empty) return neustart();
@@ -78,9 +87,26 @@ window.RR = (() => {
     }, () => { });
     /* Die Verwaltung sieht alle Zugänge, Stammleiter die ihrer Stufe. Auf deren Abfrage wartet der Start nicht */
     const zg = (ich.admin || ich.sl) && new Promise(ok => horch(() => ich.admin ? fs.collection(store, 'zugang') : fs.query(fs.collection(store, 'zugang'), fs.where('stufe', '==', ich.sl)), q => { zug = new Map(q.docs.map(d => [d.data().person, { mail: d.id, ...d.data() }])); zugNeu.forEach(f => f()); ok() }, () => ok())); if (ich.admin) await zg;
+    if (ich.admin || ich.sl) horch(() => ich.admin ? fs.collection(store, 'einladungen') : fs.query(fs.collection(store, 'einladungen'), fs.where('stufe', '==', ich.sl)), q => { einl = new Map(q.docs.map(d => [d.data().person, { code: d.id, ...d.data() }])); zugNeu.forEach(f => f()) }, () => { });
     horch(() => pfad('einstellungen/drive'), q => { ablage = q.data()?.url || ''; dispatchEvent(new Event('rr-ablage')) }, () => { });
     tor(''); fertig();
   }
+  /* Zugang anlegen und Einladung löschen in einem Schritt, so geht der Link nur einmal */
+  async function einloesen() {
+    const p = pfad('einladungen/' + code); let s;
+    try { s = await fs.getDocFromServer(p) } catch (e) { if (!verboten(e)) throw e }
+    const d = s?.exists() && s.data();
+    if (!d || zeit(d.bis) < Date.now()) { codeWeg(); return tor('Diese Einladung gilt nicht mehr. Sie wurde schon benutzt oder ist abgelaufen. Lass dir einen neuen Link schicken.', 'Anderes Konto wählen') }
+    tor(`Hallo ${d.n}!`); const g = el('rr-g'); g.hidden = false;
+    g.innerHTML = '<p>Du wirst mit diesem Google-Konto verbunden. Der Link gilt nur einmal, danach meldest du dich immer damit an.</p><p style="overflow-wrap:anywhere"><b id="rr-m"></b></p><button type="button" class="btn p" id="rr-j">Verbinden</button><button type="button" class="btn" id="rr-a" style="box-shadow:var(--up1)">Anderes Konto</button><p class="err" id="rr-e" role="alert"></p>';
+    el('rr-m').textContent = mailVon(user); el('rr-a').onclick = () => el('rr-b').click();
+    el('rr-j').onclick = async () => {
+      const b = el('rr-j'); b.disabled = true; el('rr-e').textContent = '';
+      try { const { n, bis, ...z } = d, w = fs.writeBatch(store); w.set(pfad('zugang/' + mailVon(user)), { ...z, code }); w.delete(p); await w.commit(); codeWeg(); location.reload() }
+      catch (e) { b.disabled = false; el('rr-e').textContent = verboten(e) ? 'Das hat die Datenbank abgelehnt. Vielleicht wurde der Link gerade schon benutzt. Lass dir einen neuen schicken.' : 'Das hat nicht geklappt. Prüfe dein Netz und versuche es noch einmal.' }
+    };
+  }
+  const zeit = t => t?.toMillis ? t.toMillis() : new Date(t).getTime();
   const heute = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') };
   /* Erster Start: Daten aus dem Entwurf oder leer */
   function neustart() {
@@ -125,8 +151,11 @@ window.RR = (() => {
     b.set(pfad('leiter/' + id), d);
     if (alt && alt.mail !== m) b.delete(pfad('zugang/' + alt.mail));
     if (m) b.set(pfad('zugang/' + m), zugDaten(id, d, alt?.mail === m ? alt : null));
+    /* Ein offener Link zieht mit: neue Aufgabe oder neues Team gelten auch dort. Mit fester Adresse braucht es ihn nicht mehr */
+    const e = einl?.get(id); if (e) m ? b.delete(pfad('einladungen/' + e.code)) : b.set(pfad('einladungen/' + e.code), { ...zugDaten(id, d), n: vorn(d.name), bis: e.bis });
     await b.commit();
   }
+  const vorn = n => String(n || '').trim().split(/\s+/)[0].slice(0, 40);
   const teamDaten = d => ({ ...d, stufen: [...new Set([d.stufe, ...(d.wechsel || []).map(w => w.stufe)].filter(Boolean))] });
   const db = {
     doc: p => {
@@ -134,7 +163,7 @@ window.RR = (() => {
       return {
         set: async d => { netz(); if (c === 'leiter') return leiterSetzen(id, d); return fs.setDoc(pfad(p), c === 'teams' ? teamDaten(d) : d) },
         update: async d => { netz(); return fs.updateDoc(pfad(p), d) },
-        delete: async () => { netz(); if (c !== 'leiter') return fs.deleteDoc(pfad(p)); const b = fs.writeBatch(store), z = zug?.get(id); b.delete(pfad(p)); if (z) b.delete(pfad('zugang/' + z.mail)); return b.commit() }
+        delete: async () => { netz(); if (c !== 'leiter') return fs.deleteDoc(pfad(p)); const b = fs.writeBatch(store), z = zug?.get(id); b.delete(pfad(p)); if (z) b.delete(pfad('zugang/' + z.mail)); const e = einl?.get(id); if (e) b.delete(pfad('einladungen/' + e.code)); return b.commit() }
       };
     },
     collection: c => ({
@@ -181,7 +210,7 @@ window.RR = (() => {
   return {
     ich, db: async () => (await da, db), get mail() { return mailVon(user) }, kalenderAn: !!(KAL.key && KAL.id), kalender, einlesen,
     /* Wechselt ein Team die Stufe, müssen seine Zugänge nachziehen, damit der neue Stammleiter sie verwalten kann */
-    stufenAuffrischen: async () => { if (!ich.admin || !navigator.onLine || !zug) return; for (const z of [...zug.values()]) { const s = stufeVon(z.team); if (z.stufe !== s) await fs.updateDoc(pfad('zugang/' + z.mail), { stufe: s }) } },
+    stufenAuffrischen: async () => { if (!ich.admin || !navigator.onLine || !zug) return; for (const z of [...zug.values()]) { const s = stufeVon(z.team); if (z.stufe !== s) await fs.updateDoc(pfad('zugang/' + z.mail), { stufe: s }) } for (const e of [...(einl?.values() || [])]) { const s = stufeVon(e.team); if (e.stufe !== s) await fs.updateDoc(pfad('einladungen/' + e.code), { stufe: s }) } },
     voll: () => !!vollSeit && vollSeit === gTag(), frei: freiAb, nutzungLaden, nutzung: () => nutz && !zAus ? { l: nutz.l + zahl.l, s: nutz.s + zahl.s } : null,
     /* Erst die neuen Ideen schreiben, dann die alten löschen: bricht es ab, fehlt nichts */
     ideenNeu: async (neu, alt) => { netz(); const l = [...Object.entries(neu).map(([i, d]) => ['ideen/' + i, d]), ...alt.filter(i => !(i in neu)).map(i => ['ideen/' + i, null])]; for (let i = 0; i < l.length; i += 20) { const b = fs.writeBatch(store); for (const [p, d] of l.slice(i, i + 20)) d ? b.set(pfad(p), d) : b.delete(pfad(p)); await b.commit() } },
@@ -189,6 +218,13 @@ window.RR = (() => {
     ablage: () => ABL.test(ablage) ? ablage : '', ablageOk: u => ABL.test(u), ablageSetzen: async u => { netz(); await fs.setDoc(pfad('einstellungen/drive'), { url: u }); ablage = u }, token: () => auth.currentUser.getIdToken(),
     dateiDazu: (id, d) => { netz(); return fs.updateDoc(pfad('ideen/' + id), { dat: fs.arrayUnion(d) }) }, dateiWeg: (id, d) => { netz(); return fs.updateDoc(pfad('ideen/' + id), { dat: fs.arrayRemove(d) }) },
     abmelden: async () => { try { await caches.delete('rr-datei-1') } catch { }  await au.signOut(auth); location.reload() },
+    /* Offener Link einer Person oder null */
+    link: id => { const e = einl?.get(id); return e ? { url: location.origin + location.pathname + '#e=' + e.code, bis: new Date(zeit(e.bis)), gilt: zeit(e.bis) > Date.now() } : null },
+    linkNeu: async (id, l) => {
+      netz(); if (!einl) throw { code: 'permission-denied' };
+      const c = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(30)))).replace(/\+/g, '-').replace(/\//g, '_'), alt = einl.get(id), b = fs.writeBatch(store), bis = new Date(Date.now() + 14 * 864e5), d = { ...zugDaten(id, l), n: vorn(l.name), bis };
+      if (alt) b.delete(pfad('einladungen/' + alt.code)); b.set(pfad('einladungen/' + c), d); await b.commit(); einl.set(id, { code: c, ...d });
+    },
     eingeladen: id => { const z = zug?.get(id); return z ? fs.updateDoc(pfad('zugang/' + z.mail), { eingeladen: heute() }) : Promise.resolve() }
   };
 })();
