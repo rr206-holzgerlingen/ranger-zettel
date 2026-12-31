@@ -1,5 +1,6 @@
 {
  "rr206": 1,
+ "ideenErsetzen": true,
  "ideen": {
   "n_buende": {
    "titel": "Bünde üben und erneuern",
@@ -54,8 +55,7 @@
      "was": "Backen und essen"
     }
    ],
-   "zutaten": "1 kg Mehl\n2 Päckchen Trockenhefe\n600 ml lauwarmes Wasser\n2 TL Salz\n4 EL Öl",
-   "basis": 10,
+   "zutaten": "Mehl\nTrockenhefe\nLauwarmes Wasser\nSalz\nÖl",
    "schritte": "1. Alles zu einem glatten Teig kneten.\n2. Zugedeckt etwa eine Stunde gehen lassen.\n3. Zu Schlangen rollen, dünn um den Stock wickeln und über der Glut drehen, bis das Brot hohl klingt."
   },
   "n_football": {
@@ -193,8 +193,7 @@
      "was": "Essen und aufräumen"
     }
    ],
-   "zutaten": "25 Eier\n250 ml Milch\n3 Zwiebeln\n3 Paprika\n300 g geriebener Käse\n4 EL Öl\nSalz und Pfeffer\n1 Brot",
-   "basis": 10,
+   "zutaten": "Eier\nMilch\nZwiebeln\nPaprika\nGeriebener Käse\nÖl\nSalz und Pfeffer\nBrot",
    "schritte": "1. Zwiebeln und Paprika anbraten.\n2. Eier mit Milch, Salz und Pfeffer verquirlen und dazugeben.\n3. Unter Rühren stocken lassen, Käse darüberstreuen."
   },
   "n_fackeln": {
@@ -392,8 +391,7 @@
      "was": "Füllen, essen, aufräumen"
     }
    ],
-   "zutaten": "4 Fladenbrote\n1,5 kg Tiefkühl-Dönerfleisch\n1 kg Tzatziki\n2 Gurken\n6 Tomaten",
-   "basis": 10,
+   "zutaten": "Fladenbrote\nTiefkühl-Dönerfleisch\nTzatziki\nGurken\nTomaten",
    "schritte": "1. Gurken und Tomaten in Scheiben schneiden.\n2. Dönerfleisch in der heißen Pfanne ganz durchbraten.\n3. Fladenbrot vierteln, anwärmen und aufschneiden.\n4. Mit Tzatziki, Fleisch und Gemüse füllen."
   },
   "n_pizza": {
@@ -422,8 +420,7 @@
      "was": "Im Dutch Oven backen und essen"
     }
    ],
-   "zutaten": "1 kg Mehl\n2 Päckchen Trockenhefe\n600 ml lauwarmes Wasser\n2 TL Salz\n4 EL Öl\n500 g passierte Tomaten\n500 g geriebener Käse\nBelag nach Wunsch",
-   "basis": 10,
+   "zutaten": "Mehl\nTrockenhefe\nLauwarmes Wasser\nSalz\nÖl\nPassierte Tomaten\nGeriebener Käse\nBelag nach Wunsch",
    "schritte": "1. Teig kneten und etwa eine Stunde gehen lassen.\n2. Fladen ausrollen, so groß wie der Topf, und auf Backpapier belegen.\n3. Im vorgeheizten Dutch Oven backen, bis der Rand braun ist. Nach zehn Minuten zum ersten Mal schauen."
   },
   "n_schnitzeljagd": {
@@ -546,8 +543,7 @@
      "was": "Zuckern, essen, aufräumen"
     }
    ],
-   "zutaten": "500 g Mehl\n1 Würfel Hefe\n250 ml lauwarme Milch\n80 g Zucker\n80 g Butter\n2 Eier\n1 Prise Salz\n1 l Öl zum Ausbacken\n100 g Zucker zum Wälzen",
-   "basis": 10,
+   "zutaten": "Mehl\nHefe\nLauwarme Milch\nZucker\nButter\nEier\nSalz\nÖl zum Ausbacken\nZucker zum Wälzen",
    "schritte": "1. Hefe in der Milch auflösen, mit den übrigen Teigzutaten verkneten und etwa eine Stunde gehen lassen.\n2. Fingerdick ausrollen und in Rauten schneiden.\n3. Im heißen Öl von beiden Seiten goldbraun backen.\n4. Abtropfen lassen und in Zucker wälzen."
   },
   "n_brot": {
@@ -576,8 +572,7 @@
      "was": "Abkühlen lassen, anschneiden, essen"
     }
    ],
-   "zutaten": "1 kg Mehl\n2 Päckchen Trockenhefe\n650 ml lauwarmes Wasser\n3 TL Salz",
-   "basis": 10,
+   "zutaten": "Mehl\nTrockenhefe\nLauwarmes Wasser\nSalz",
    "schritte": "1. Teig kneten und etwa zwei Stunden gehen lassen.\n2. Einen Laib formen und auf Backpapier in den heißen Dutch Oven legen.\n3. Mit Glut unten und auf dem Deckel etwa 45 Minuten backen. Klingt es unten hohl, ist es fertig."
   },
   "n_bouldern": {
@@ -773,8 +768,7 @@
      "was": "Essen, aufräumen, Spiel"
     }
    ],
-   "zutaten": "10 Brötchen\n400 g geriebener Käse\n200 g Schinken\n200 g Schmand\n2 Paprika\nOregano",
-   "basis": 10,
+   "zutaten": "Brötchen\nGeriebener Käse\nSchinken\nSchmand\nPaprika\nOregano",
    "schritte": "1. Schinken und Paprika klein schneiden, mit Käse, Schmand und Oregano mischen.\n2. Brötchen halbieren und bestreichen.\n3. Bei 200 Grad etwa 10 bis 15 Minuten backen, bis der Käse braun wird."
   },
   "n_feuerbohren": {
@@ -830,8 +824,7 @@
      "was": "Essen und aufräumen"
     }
    ],
-   "zutaten": "20 Weizentortillas\n1 kg geriebener Käse\n2 Dosen Mais\n3 Paprika\n400 g Salsa",
-   "basis": 10,
+   "zutaten": "Weizentortillas\nGeriebener Käse\nMais\nPaprika\nSalsa",
    "schritte": "1. Paprika klein schneiden, Mais abtropfen lassen.\n2. Eine Hälfte der Tortilla mit Käse und Gemüse belegen, die andere darüberklappen.\n3. In der heißen Pfanne von beiden Seiten braten, bis der Käse schmilzt. Mit Salsa essen."
   },
   "n_bowlen": {
