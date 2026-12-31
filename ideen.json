@@ -1,0 +1,1008 @@
+{
+ "rr206": 1,
+ "ideen": {
+  "n_buende": {
+   "titel": "Bünde üben und erneuern",
+   "stufen": [
+    "kundschafter"
+   ],
+   "g": "a",
+   "kat": "Knoten und Bauten",
+   "ort": "draussen",
+   "text": "Knoten auffrischen und dabei gleich prüfen, was auf dem Stückle locker geworden ist.",
+   "material": "1 Seil pro Person\n2 Stangen pro 2 Personen\nAstschere",
+   "wer": "Hirsche",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 15,
+     "was": "Kreuzbund und Parallelbund zeigen"
+    },
+    {
+     "min": 45,
+     "was": "In Zweiergruppen üben"
+    },
+    {
+     "min": 30,
+     "was": "Alte Bünde an den Bauten erneuern"
+    }
+   ]
+  },
+  "n_stockbrot": {
+   "titel": "Stockbrot",
+   "stufen": [
+    "kundschafter"
+   ],
+   "g": "a",
+   "kat": "Feuer und Kochen",
+   "ort": "draussen",
+   "text": "Der Teig muss etwa eine Stunde gehen, am besten zu Hause ansetzen. Über Glut backen, nicht in der Flamme.",
+   "material": "1 Stock pro Person\nTaschenmesser\nFeuerholz\nLöschwasser",
+   "wer": "Hirsche",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 20,
+     "was": "Feuer machen, Stöcke suchen und schnitzen"
+    },
+    {
+     "min": 25,
+     "was": "Glut abwarten, Teig um die Stöcke wickeln"
+    },
+    {
+     "min": 45,
+     "was": "Backen und essen"
+    }
+   ],
+   "zutaten": "1 kg Mehl\n2 Päckchen Trockenhefe\n600 ml lauwarmes Wasser\n2 TL Salz\n4 EL Öl",
+   "basis": 10,
+   "schritte": "1. Alles zu einem glatten Teig kneten.\n2. Zugedeckt etwa eine Stunde gehen lassen.\n3. Zu Schlangen rollen, dünn um den Stock wickeln und über der Glut drehen, bis das Brot hohl klingt."
+  },
+  "n_football": {
+   "titel": "Football",
+   "stufen": [
+    "kundschafter"
+   ],
+   "g": "a",
+   "kat": "Spiel und Sport",
+   "ort": "draussen",
+   "text": "Ohne Tackling spielen, zum Beispiel als Touch oder Flag Football.",
+   "material": "1 Football\nHütchen\nLeibchen\nErste-Hilfe-Tasche",
+   "wer": "Hirsche",
+   "saison": "warm",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 15,
+     "was": "Regeln erklären und Werfen üben"
+    },
+    {
+     "min": 60,
+     "was": "Spielen"
+    },
+    {
+     "min": 15,
+     "was": "Trinkpause und Abschluss"
+    }
+   ]
+  },
+  "n_kroki": {
+   "titel": "Kroki",
+   "stufen": [
+    "kundschafter"
+   ],
+   "g": "a",
+   "kat": "Karte und Kompass",
+   "ort": "draussen",
+   "text": "In zwei Gruppen eine Geländeskizze zeichnen. Beide laufen in verschiedene Richtungen, danach findet die andere Gruppe mit der Skizze einen kleinen Schatz.",
+   "material": "1 Kompass pro 3 Personen\n1 Klemmbrett pro 3 Personen\nPapier\nBleistifte\nKleiner Schatz",
+   "wer": "Hirsche",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 15,
+     "was": "Kartenzeichen und Schrittmaß erklären"
+    },
+    {
+     "min": 50,
+     "was": "Gruppen laufen los und zeichnen"
+    },
+    {
+     "min": 25,
+     "was": "Kroki tauschen, Schatz suchen"
+    }
+   ]
+  },
+  "n_wasserfilter": {
+   "titel": "Wasserfilter bauen",
+   "stufen": [
+    "kundschafter"
+   ],
+   "g": "a",
+   "kat": "Basteln und Werken",
+   "ort": "egal",
+   "text": "Schichten von unten nach oben: Watte, Kohle, Sand, Kies. Das Wasser wird klarer, aber nicht keimfrei, also nicht trinken.",
+   "material": "1 leere PET-Flasche pro 2 Personen\nWatte\nHolzkohle\nSand\nKies\nMesser\nEimer mit Schmutzwasser",
+   "wer": "Hirsche",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 10,
+     "was": "Wie ein Filter funktioniert"
+    },
+    {
+     "min": 50,
+     "was": "Flasche schichten"
+    },
+    {
+     "min": 30,
+     "was": "Schmutzwasser filtern und vergleichen"
+    }
+   ]
+  },
+  "n_zunder": {
+   "titel": "Zunder machen",
+   "stufen": [
+    "kundschafter"
+   ],
+   "g": "a",
+   "kat": "Feuer und Kochen",
+   "ort": "draussen",
+   "text": "Stoffbahnen in Streifen schneiden und in Wachs tunken. Mit Kienspänen geht es genauso.\nWachs nur im Wasserbad schmelzen, nie direkt über der Flamme.",
+   "material": "Stoffbahnen aus Baumwolle\nKienspäne\nWachsreste\nTopf fürs Wasserbad\nZange\nScheren\nFeuerzeug\nLöschwasser",
+   "wer": "Hirsche",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 15,
+     "was": "Stoff in Streifen schneiden, Wachs schmelzen"
+    },
+    {
+     "min": 35,
+     "was": "Stoff und Kienspäne in Wachs tunken"
+    },
+    {
+     "min": 40,
+     "was": "Trocknen lassen und ausprobieren"
+    }
+   ]
+  },
+  "n_eierspeise": {
+   "titel": "Fitness und Eierspeise",
+   "stufen": [
+    "kundschafter"
+   ],
+   "g": "a",
+   "kat": "Feuer und Kochen",
+   "ort": "egal",
+   "text": "Erst Sport, danach gemeinsam eine Eierspeise kochen.",
+   "material": "1 große Pfanne pro 5 Personen\nKocher oder Feuer\nSchneidebretter\nMesser\n1 Teller pro Person\n1 Gabel pro Person",
+   "wer": "Hirsche",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 40,
+     "was": "Fitness: Zirkeltraining in Gruppen"
+    },
+    {
+     "min": 30,
+     "was": "Gemüse schneiden, Eierspeise kochen"
+    },
+    {
+     "min": 20,
+     "was": "Essen und aufräumen"
+    }
+   ],
+   "zutaten": "25 Eier\n250 ml Milch\n3 Zwiebeln\n3 Paprika\n300 g geriebener Käse\n4 EL Öl\nSalz und Pfeffer\n1 Brot",
+   "basis": 10,
+   "schritte": "1. Zwiebeln und Paprika anbraten.\n2. Eier mit Milch, Salz und Pfeffer verquirlen und dazugeben.\n3. Unter Rühren stocken lassen, Käse darüberstreuen."
+  },
+  "n_fackeln": {
+   "titel": "Fackelwanderung mit selbst gebauten Fackeln",
+   "stufen": [
+    "kundschafter"
+   ],
+   "g": "a",
+   "kat": "Natur und Wald",
+   "ort": "draussen",
+   "text": "Einen Stock nehmen, mit Tuch umwickeln und das Tuch in Wachs tunken. Danach mit den Fackeln loswandern.\nWachs nur im Wasserbad schmelzen, nie direkt über der Flamme. Vorher prüfen, ob im Wald offenes Feuer erlaubt ist.",
+   "material": "1 dicker Stock pro Person\nBaumwolltuch\nDraht\nWachsreste\nTopf fürs Wasserbad\nLöschwasser\nHandschuhe",
+   "wer": "Hirsche",
+   "saison": "kalt",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 15,
+     "was": "Stöcke suchen"
+    },
+    {
+     "min": 35,
+     "was": "Tuch umwickeln und in Wachs tunken"
+    },
+    {
+     "min": 40,
+     "was": "Fackelwanderung"
+    }
+   ]
+  },
+  "n_blasebalg": {
+   "titel": "Blasebalg bauen",
+   "stufen": [
+    "kundschafter"
+   ],
+   "g": "a",
+   "kat": "Basteln und Werken",
+   "ort": "egal",
+   "text": "Für einen Abend knapp. Bretter vorher zusägen oder auf zwei Treffen verteilen.",
+   "material": "2 Holzbretter\nLeder oder Kunstleder\nMetallrohr als Düse\nPolsternägel\nScharnier\nSäge\nHammer\nHolzleim",
+   "wer": "Hirsche",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 20,
+     "was": "Bretter aussägen"
+    },
+    {
+     "min": 50,
+     "was": "Leder annageln, Ventil und Düse einbauen"
+    },
+    {
+     "min": 20,
+     "was": "Am Feuer testen"
+    }
+   ]
+  },
+  "n_stuehle": {
+   "titel": "Klappstühle bauen",
+   "stufen": [
+    "kundschafter"
+   ],
+   "g": "a",
+   "kat": "Basteln und Werken",
+   "ort": "egal",
+   "tr": "team",
+   "text": "Zwei Treffen einplanen oder das Holz vorher zuschneiden.",
+   "material": "Holzbretter oder Latten\nSägen\nAkkuschrauber\nSchrauben\nSchleifpapier\nMeterstab",
+   "wer": "Hirsche",
+   "dauer": 120,
+   "ablauf": [
+    {
+     "min": 15,
+     "was": "Bauplan anschauen"
+    },
+    {
+     "min": 60,
+     "was": "Sägen, bohren und schleifen"
+    },
+    {
+     "min": 45,
+     "was": "Zusammenbauen und testen"
+    }
+   ]
+  },
+  "n_tictactoe": {
+   "titel": "Tic Tac Toe im Ledersäckchen",
+   "stufen": [
+    "kundschafter"
+   ],
+   "g": "a",
+   "kat": "Basteln und Werken",
+   "ort": "egal",
+   "text": "Ein Säckchen aus Leder machen und ein Tic-Tac-Toe-Feld hineinmalen. Dazu kommen kleine Steine in zwei Farben als Spielfiguren.",
+   "material": "1 Stück Leder pro Person\n1 Lederband pro Person\n10 kleine Steine pro Person\nLochzange\nScheren\nWasserfeste Stifte",
+   "wer": "Hirsche",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 15,
+     "was": "Leder zuschneiden"
+    },
+    {
+     "min": 35,
+     "was": "Löcher stanzen, Schnur durchziehen"
+    },
+    {
+     "min": 20,
+     "was": "Spielfeld aufmalen, Steine sammeln"
+    },
+    {
+     "min": 20,
+     "was": "Turnier"
+    }
+   ]
+  },
+  "n_claim": {
+   "titel": "Claim erneuern und erweitern",
+   "stufen": [
+    "kundschafter"
+   ],
+   "g": "a",
+   "kat": "Knoten und Bauten",
+   "ort": "draussen",
+   "text": "Zum Beispiel den Feuertisch reparieren oder neu aufbauen, oder einen Tisch bauen oder reparieren.",
+   "material": "Stangen\nSeile\nSägen\nBeil\nSpaten\n1 Paar Handschuhe pro Person",
+   "wer": "Hirsche",
+   "saison": "warm",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 10,
+     "was": "Rundgang: Was ist kaputt, was fehlt?"
+    },
+    {
+     "min": 70,
+     "was": "In Gruppen bauen und reparieren"
+    },
+    {
+     "min": 10,
+     "was": "Werkzeug aufräumen"
+    }
+   ]
+  },
+  "n_pruefungen": {
+   "titel": "Prüfungen",
+   "stufen": [
+    "kundschafter"
+   ],
+   "g": "a",
+   "kat": "Sonstiges",
+   "ort": "egal",
+   "text": "Wer gerade nicht geprüft wird, übt oder hat eine eigene Aufgabe.",
+   "material": "Prüfungsunterlagen\nStifte\n1 Seil pro Person\nKompass\n2 Kotenplanen",
+   "wer": "Hirsche",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 10,
+     "was": "Wer macht welche Prüfung?"
+    },
+    {
+     "min": 70,
+     "was": "Prüfungen an Stationen"
+    },
+    {
+     "min": 10,
+     "was": "Ergebnisse und Lob"
+    }
+   ]
+  },
+  "n_doener": {
+   "titel": "Ranger-Schwabendöner",
+   "stufen": [
+    "kundschafter"
+   ],
+   "g": "a",
+   "kat": "Feuer und Kochen",
+   "ort": "egal",
+   "text": "Das Fleisch bis zum Braten gekühlt halten und ganz durchbraten.",
+   "material": "1 große Pfanne pro 5 Personen\nKühlbox\nSchneidebretter\nMesser\nAlufolie oder Servietten",
+   "wer": "Hirsche",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 20,
+     "was": "Feuer oder Kocher vorbereiten, Gemüse schneiden"
+    },
+    {
+     "min": 35,
+     "was": "Fleisch durchbraten, Brot anwärmen"
+    },
+    {
+     "min": 35,
+     "was": "Füllen, essen, aufräumen"
+    }
+   ],
+   "zutaten": "4 Fladenbrote\n1,5 kg Tiefkühl-Dönerfleisch\n1 kg Tzatziki\n2 Gurken\n6 Tomaten",
+   "basis": 10,
+   "schritte": "1. Gurken und Tomaten in Scheiben schneiden.\n2. Dönerfleisch in der heißen Pfanne ganz durchbraten.\n3. Fladenbrot vierteln, anwärmen und aufschneiden.\n4. Mit Tzatziki, Fleisch und Gemüse füllen."
+  },
+  "n_pizza": {
+   "titel": "Pizza über dem Feuer",
+   "stufen": [
+    "kundschafter"
+   ],
+   "g": "a",
+   "kat": "Feuer und Kochen",
+   "ort": "draussen",
+   "text": "Im Dutch Oven backen, mit Glut oben und unten. Der Teig muss vorher etwa eine Stunde gehen.",
+   "material": "1 Dutch Oven pro 5 Personen\nBackpapier\nNudelholz\nGrillkohle oder Feuerholz\nHandschuhe\nLöschwasser",
+   "wer": "Hirsche",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 25,
+     "was": "Feuer machen, Teig ausrollen"
+    },
+    {
+     "min": 20,
+     "was": "Belegen"
+    },
+    {
+     "min": 45,
+     "was": "Im Dutch Oven backen und essen"
+    }
+   ],
+   "zutaten": "1 kg Mehl\n2 Päckchen Trockenhefe\n600 ml lauwarmes Wasser\n2 TL Salz\n4 EL Öl\n500 g passierte Tomaten\n500 g geriebener Käse\nBelag nach Wunsch",
+   "basis": 10,
+   "schritte": "1. Teig kneten und etwa eine Stunde gehen lassen.\n2. Fladen ausrollen, so groß wie der Topf, und auf Backpapier belegen.\n3. Im vorgeheizten Dutch Oven backen, bis der Rand braun ist. Nach zehn Minuten zum ersten Mal schauen."
+  },
+  "n_schnitzeljagd": {
+   "titel": "Schnitzeljagd mit Waldläuferzeichen",
+   "stufen": [
+    "kundschafter"
+   ],
+   "g": "a",
+   "kat": "Spiel und Sport",
+   "ort": "draussen",
+   "text": "Ein Leiter legt die Spur vorher oder mit 15 Minuten Vorsprung.",
+   "material": "Kreide\nSägespäne oder Stöcke\nKleiner Schatz\n1 Zettel mit Zeichen pro 3 Personen",
+   "wer": "Hirsche",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 15,
+     "was": "Waldläuferzeichen wiederholen"
+    },
+    {
+     "min": 60,
+     "was": "Schnitzeljagd in Gruppen"
+    },
+    {
+     "min": 15,
+     "was": "Schatz und Auswertung"
+    }
+   ]
+  },
+  "n_riegel": {
+   "titel": "Proteinriegel selber machen",
+   "stufen": [
+    "kundschafter"
+   ],
+   "g": "a",
+   "kat": "Feuer und Kochen",
+   "ort": "drinnen",
+   "text": "Ohne Backen, die Riegel müssen nur kalt werden. Enthält Erdnüsse, Allergien vorher erfragen.\nRezept nach dem YouTube-Video „my go-to protein bars“ von smoothieflip, Mengen in Gramm umgerechnet.",
+   "material": "1 Schüssel pro 4 Personen\nFlache Form\nBackpapier\nTopf fürs Wasserbad\nKühlschrank oder Kühlbox",
+   "wer": "Hirsche",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 10,
+     "was": "Hände waschen, Zutaten abwiegen"
+    },
+    {
+     "min": 25,
+     "was": "Mischen und in die Form drücken"
+    },
+    {
+     "min": 15,
+     "was": "Schokolade schmelzen und verteilen"
+    },
+    {
+     "min": 30,
+     "was": "Kalt stellen, solange ein Spiel"
+    },
+    {
+     "min": 10,
+     "was": "Schneiden und probieren"
+    }
+   ],
+   "zutaten": "90 g Haferflocken\n65 g Erdnussbutter\n1 EL Honig\n60 g Proteinpulver\n1 Prise Salz\n60 ml Wasser\n45 g Schokotropfen\n0,5 EL Kokosöl",
+   "basis": 8,
+   "schritte": "1. Alles außer Schokolade und Kokosöl in einer Schüssel vermengen.\n2. Die Masse in eine Form mit Backpapier drücken.\n3. Schokolade mit dem Kokosöl schmelzen und darüberstreichen.\n4. Kalt stellen, bis die Schokolade fest ist, dann in 8 Riegel schneiden."
+  },
+  "n_aussetzen": {
+   "titel": "Orientierungslauf: Aussetzen im Wald",
+   "stufen": [
+    "pfadfinder"
+   ],
+   "g": "a",
+   "kat": "Karte und Kompass",
+   "ort": "draussen",
+   "tr": "team",
+   "text": "Kleine Gruppen werden im Wald ausgesetzt und finden mit Karte und Kompass zurück. Jede Gruppe hat ein Handy und eine Notfallnummer, die Eltern wissen Bescheid.",
+   "material": "1 Karte pro 4 Personen\n1 Kompass pro 4 Personen\n1 geladenes Handy pro 4 Personen\n1 Stirnlampe pro Person\nErste-Hilfe-Tasche\nFahrer mit Autos",
+   "wer": "Hirsche",
+   "dauer": 120,
+   "ablauf": [
+    {
+     "min": 20,
+     "was": "Hinfahren, Karte und Regeln besprechen"
+    },
+    {
+     "min": 80,
+     "was": "In Gruppen zurückfinden"
+    },
+    {
+     "min": 20,
+     "was": "Ankommen und erzählen"
+    }
+   ]
+  },
+  "n_fasnacht": {
+   "titel": "Fasnachtsküchle",
+   "stufen": [
+    "pfadfinder"
+   ],
+   "g": "a",
+   "kat": "Feuer und Kochen",
+   "ort": "egal",
+   "text": "Den Teig vorher ansetzen, er muss etwa eine Stunde gehen. Am heißen Fett steht immer ein Leiter. Brennendes Fett nie mit Wasser löschen, sondern Deckel drauf.",
+   "material": "Hoher Topf mit Deckel\nKocher\nSchaumkelle\nNudelholz\nKüchenpapier",
+   "wer": "Hirsche",
+   "saison": "kalt",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 15,
+     "was": "Teig ausrollen und schneiden"
+    },
+    {
+     "min": 50,
+     "was": "Ausbacken"
+    },
+    {
+     "min": 25,
+     "was": "Zuckern, essen, aufräumen"
+    }
+   ],
+   "zutaten": "500 g Mehl\n1 Würfel Hefe\n250 ml lauwarme Milch\n80 g Zucker\n80 g Butter\n2 Eier\n1 Prise Salz\n1 l Öl zum Ausbacken\n100 g Zucker zum Wälzen",
+   "basis": 10,
+   "schritte": "1. Hefe in der Milch auflösen, mit den übrigen Teigzutaten verkneten und etwa eine Stunde gehen lassen.\n2. Fingerdick ausrollen und in Rauten schneiden.\n3. Im heißen Öl von beiden Seiten goldbraun backen.\n4. Abtropfen lassen und in Zucker wälzen."
+  },
+  "n_brot": {
+   "titel": "Brot backen",
+   "stufen": [
+    "pfadfinder"
+   ],
+   "g": "a",
+   "kat": "Feuer und Kochen",
+   "ort": "egal",
+   "text": "Teig fertig mitbringen, er muss vorher etwa zwei Stunden gehen.",
+   "material": "1 Dutch Oven pro 10 Personen\nBackpapier\nGrillkohle oder Feuerholz\nHandschuhe\nButter\nBrotmesser",
+   "wer": "Hirsche",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 15,
+     "was": "Teig formen, Glut vorbereiten"
+    },
+    {
+     "min": 45,
+     "was": "Backen, solange ein Spiel oder eine Prüfung"
+    },
+    {
+     "min": 30,
+     "was": "Abkühlen lassen, anschneiden, essen"
+    }
+   ],
+   "zutaten": "1 kg Mehl\n2 Päckchen Trockenhefe\n650 ml lauwarmes Wasser\n3 TL Salz",
+   "basis": 10,
+   "schritte": "1. Teig kneten und etwa zwei Stunden gehen lassen.\n2. Einen Laib formen und auf Backpapier in den heißen Dutch Oven legen.\n3. Mit Glut unten und auf dem Deckel etwa 45 Minuten backen. Klingt es unten hohl, ist es fertig."
+  },
+  "n_bouldern": {
+   "titel": "Bouldern",
+   "stufen": [
+    "pfadfinder"
+   ],
+   "g": "a",
+   "kat": "Ausflug",
+   "ort": "drinnen",
+   "tr": "team",
+   "text": "Passt auch für einen Stufenstammtreff. Viele Hallen brauchen eine unterschriebene Einverständniserklärung der Eltern. Vorher anrufen und Gruppenpreis erfragen.",
+   "material": "Sportkleidung\nEinverständniserklärungen\nGeld für Eintritt und Leihschuhe\nTrinken\nFahrer mit Autos",
+   "wer": "Hirsche",
+   "dauer": 120,
+   "ablauf": [
+    {
+     "min": 20,
+     "was": "Hinfahren und umziehen"
+    },
+    {
+     "min": 80,
+     "was": "Bouldern"
+    },
+    {
+     "min": 20,
+     "was": "Umziehen und heimfahren"
+    }
+   ]
+  },
+  "n_paracord": {
+   "titel": "Paracord: Halstuchknoten oder Kreuzanhänger",
+   "stufen": [
+    "pfadfinder"
+   ],
+   "g": "a",
+   "kat": "Basteln und Werken",
+   "ort": "egal",
+   "text": "Vorher selbst ein Muster knüpfen, damit man es Schritt für Schritt zeigen kann.",
+   "material": "3 m Paracord pro Person\nScheren\nFeuerzeug\nMeterstab\nAnleitung",
+   "wer": "Hirsche",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 10,
+     "was": "Muster aussuchen, Schnur zuschneiden"
+    },
+    {
+     "min": 65,
+     "was": "Knüpfen"
+    },
+    {
+     "min": 15,
+     "was": "Enden verschmelzen und zeigen"
+    }
+   ]
+  },
+  "n_rakete": {
+   "titel": "Wasserraketen bauen",
+   "stufen": [
+    "pfadfinder"
+   ],
+   "g": "a",
+   "kat": "Basteln und Werken",
+   "ort": "draussen",
+   "text": "1. Ein Loch durch den Korken bohren und das Ventil hindurchstecken.\n2. Die Flasche etwa zu einem Drittel mit Wasser füllen und den Korken fest hineindrücken.\n3. Mit dem Korken nach unten aufstellen und pumpen, bis sie abhebt.\nNur unbeschädigte PET-Flaschen für Sprudel nehmen. Beim Pumpen Abstand halten, niemand beugt sich über die Rakete.",
+   "material": "1 leere PET-Flasche pro 2 Personen\n1 Korken pro 2 Personen\nVentile von alten Fahrradschläuchen\nBohrer\nLuftpumpe mit langem Schlauch\nWasser\nPappe und Klebeband\nSchutzbrillen",
+   "wer": "Hirsche",
+   "saison": "warm",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 10,
+     "was": "Erklären, wie es funktioniert"
+    },
+    {
+     "min": 40,
+     "was": "Korken bohren, Raketen gestalten"
+    },
+    {
+     "min": 40,
+     "was": "Starten"
+    }
+   ]
+  },
+  "n_fahrrad": {
+   "titel": "Fahrradtour zum Schönbuchturm",
+   "stufen": [
+    "pfadfinder"
+   ],
+   "g": "a",
+   "kat": "Ausflug",
+   "ort": "draussen",
+   "tr": "team",
+   "text": "Strecke vorher abfahren und auf das Tageslicht achten.",
+   "material": "1 Fahrrad pro Person\n1 Helm pro Person\nFlickzeug und Luftpumpe\nLicht am Rad\nErste-Hilfe-Tasche\nVesper und Trinken",
+   "wer": "Hirsche",
+   "saison": "warm",
+   "dauer": 120,
+   "ablauf": [
+    {
+     "min": 10,
+     "was": "Räder und Helme prüfen"
+    },
+    {
+     "min": 45,
+     "was": "Hinfahrt"
+    },
+    {
+     "min": 20,
+     "was": "Turm und Vesper"
+    },
+    {
+     "min": 45,
+     "was": "Rückfahrt"
+    }
+   ]
+  },
+  "n_stratego": {
+   "titel": "Stratego",
+   "stufen": [
+    "pfadfinder"
+   ],
+   "g": "a",
+   "kat": "Spiel und Sport",
+   "ort": "draussen",
+   "text": "Geländespiel für zwischendurch. Jeder hat eine Karte mit einem Rang, der höhere gewinnt das Duell. Ziel ist die Fahne der anderen. Macht mit mehreren Teams mehr Spaß.",
+   "material": "1 Stratego-Karte pro Person\n2 Fahnen\nBänder in zwei Farben",
+   "wer": "Hirsche",
+   "dauer": 45,
+   "ablauf": [
+    {
+     "min": 10,
+     "was": "Regeln und Karten verteilen"
+    },
+    {
+     "min": 35,
+     "was": "Zwei Runden spielen"
+    }
+   ]
+  },
+  "n_insekten": {
+   "titel": "Insektenhotel bauen",
+   "stufen": [
+    "pfadfinder"
+   ],
+   "g": "a",
+   "kat": "Basteln und Werken",
+   "ort": "egal",
+   "text": "Löcher nur ins Längsholz bohren, sauber und ohne Splitter. An einen sonnigen, regengeschützten Platz hängen.",
+   "material": "Holzbretter für den Rahmen\nHartholz zum Bohren\nSchilf oder Bambusröhrchen\nAkkubohrer\nBohrer von 3 bis 8 mm\nSchleifpapier\nHasendraht\nSchrauben",
+   "wer": "Hirsche",
+   "saison": "warm",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 10,
+     "was": "Was Insekten brauchen"
+    },
+    {
+     "min": 60,
+     "was": "Rahmen bauen und füllen"
+    },
+    {
+     "min": 20,
+     "was": "Aufhängen"
+    }
+   ]
+  },
+  "n_pizzabroetchen": {
+   "titel": "Pizzabrötchen",
+   "stufen": [
+    "pfadfinder"
+   ],
+   "g": "a",
+   "kat": "Feuer und Kochen",
+   "ort": "egal",
+   "text": "Schnell gemacht und gut, wenn vorher noch etwas anderes ansteht.",
+   "material": "Ofen oder Dutch Oven\nBackpapier\nSchüssel\nMesser\nSchneidebretter",
+   "wer": "Hirsche",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 20,
+     "was": "Schneiden und Belag mischen"
+    },
+    {
+     "min": 30,
+     "was": "Belegen und backen"
+    },
+    {
+     "min": 40,
+     "was": "Essen, aufräumen, Spiel"
+    }
+   ],
+   "zutaten": "10 Brötchen\n400 g geriebener Käse\n200 g Schinken\n200 g Schmand\n2 Paprika\nOregano",
+   "basis": 10,
+   "schritte": "1. Schinken und Paprika klein schneiden, mit Käse, Schmand und Oregano mischen.\n2. Brötchen halbieren und bestreichen.\n3. Bei 200 Grad etwa 10 bis 15 Minuten backen, bis der Käse braun wird."
+  },
+  "n_feuerbohren": {
+   "titel": "Feuerbohren",
+   "stufen": [
+    "pfadfinder"
+   ],
+   "g": "a",
+   "kat": "Feuer und Kochen",
+   "ort": "draussen",
+   "text": "Braucht trockenes Holz und Geduld. Trockenen Zunder bereithalten.",
+   "material": "1 Bogen mit Schnur pro 2 Personen\n1 Griff pro 2 Personen\n1 Brettchen pro 2 Personen\n1 Spindel pro 2 Personen\nZunder\nLöschwasser",
+   "wer": "Hirsche",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 15,
+     "was": "Technik zeigen"
+    },
+    {
+     "min": 60,
+     "was": "In Zweiergruppen bohren"
+    },
+    {
+     "min": 15,
+     "was": "Glut anblasen, gemeinsames Feuer"
+    }
+   ]
+  },
+  "n_quesadillas": {
+   "titel": "Quesadillas",
+   "stufen": [
+    "pfadfinder"
+   ],
+   "g": "a",
+   "kat": "Feuer und Kochen",
+   "ort": "egal",
+   "text": "Tortillas mit Käse füllen, zusammenklappen und in der Pfanne braten. Mit Tomatensoße und Pizzabelag heißen sie Pizzadillas.",
+   "material": "1 große Pfanne pro 5 Personen\nKocher oder Feuer\nPfannenwender\nSchneidebretter\nMesser",
+   "wer": "Hirsche",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 20,
+     "was": "Gemüse schneiden, Käse reiben"
+    },
+    {
+     "min": 40,
+     "was": "Füllen und braten"
+    },
+    {
+     "min": 30,
+     "was": "Essen und aufräumen"
+    }
+   ],
+   "zutaten": "20 Weizentortillas\n1 kg geriebener Käse\n2 Dosen Mais\n3 Paprika\n400 g Salsa",
+   "basis": 10,
+   "schritte": "1. Paprika klein schneiden, Mais abtropfen lassen.\n2. Eine Hälfte der Tortilla mit Käse und Gemüse belegen, die andere darüberklappen.\n3. In der heißen Pfanne von beiden Seiten braten, bis der Käse schmilzt. Mit Salsa essen."
+  },
+  "n_bowlen": {
+   "titel": "Bowlen",
+   "stufen": [
+    "pfadfinder"
+   ],
+   "g": "a",
+   "kat": "Ausflug",
+   "ort": "drinnen",
+   "tr": "team",
+   "text": "Bahnen früh reservieren. Freitagabend ist oft voll.",
+   "material": "Geld für Bahn und Schuhe\nSocken\nFahrer mit Autos",
+   "wer": "Hirsche",
+   "dauer": 120,
+   "ablauf": [
+    {
+     "min": 20,
+     "was": "Hinfahren"
+    },
+    {
+     "min": 80,
+     "was": "Bowlen"
+    },
+    {
+     "min": 20,
+     "was": "Heimfahren"
+    }
+   ]
+  },
+  "n_escape": {
+   "titel": "Escape Room",
+   "stufen": [
+    "pfadfinder"
+   ],
+   "g": "a",
+   "kat": "Ausflug",
+   "ort": "drinnen",
+   "tr": "team",
+   "text": "Früh buchen, meistens passen nur 5 bis 6 Leute in einen Raum. Alternativ einen eigenen im Gemeindehaus bauen.",
+   "material": "Buchung\nGeld für Eintritt\nFahrer mit Autos",
+   "wer": "Hirsche",
+   "dauer": 120,
+   "ablauf": [
+    {
+     "min": 20,
+     "was": "Hinfahren"
+    },
+    {
+     "min": 75,
+     "was": "Einweisung und Spiel"
+    },
+    {
+     "min": 25,
+     "was": "Erzählen und heimfahren"
+    }
+   ]
+  },
+  "n_uebernachtung": {
+   "titel": "Übernachtungsparty mit Filmabend",
+   "stufen": [
+    "pfadfinder"
+   ],
+   "g": "a",
+   "kat": "Sonstiges",
+   "ort": "drinnen",
+   "tr": "team",
+   "text": "Bis zum nächsten Morgen, mit Frühstück. Eltern früh informieren. Beim Film auf die Altersfreigabe achten.",
+   "material": "1 Schlafsack pro Person\n1 Isomatte pro Person\nBeamer und Leinwand\nFilm\nSnacks\nFrühstück\nNotfallnummern der Eltern",
+   "wer": "Hirsche",
+   "dauer": 900,
+   "ablauf": [
+    {
+     "min": 60,
+     "was": "Ankommen, Schlafplätze, Spiel"
+    },
+    {
+     "min": 60,
+     "was": "Gemeinsam kochen und essen"
+    },
+    {
+     "min": 20,
+     "was": "Andacht"
+    },
+    {
+     "min": 120,
+     "was": "Film mit Snacks"
+    }
+   ]
+  },
+  "n_knotenbrett": {
+   "titel": "Knotenbrett basteln",
+   "stufen": [
+    "pfadfinder"
+   ],
+   "g": "a",
+   "kat": "Basteln und Werken",
+   "ort": "egal",
+   "text": "Zum Aufhängen oder zum Üben für die Prüfungen.",
+   "material": "1 Brett pro 2 Personen\n3 m dünnes Seil pro 2 Personen\nNägel\nHammer\nSchleifpapier\nStifte\nHolzleim",
+   "wer": "Hirsche",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 15,
+     "was": "Brett schleifen und einteilen"
+    },
+    {
+     "min": 60,
+     "was": "Knoten legen und befestigen"
+    },
+    {
+     "min": 15,
+     "was": "Beschriften"
+    }
+   ]
+  },
+  "n_lehm": {
+   "titel": "Aus Lehm töpfern",
+   "stufen": [
+    "pfadfinder"
+   ],
+   "g": "a",
+   "kat": "Basteln und Werken",
+   "ort": "egal",
+   "text": "Muss danach ein bis zwei Wochen langsam trocknen. Ungebrannt hält es kein Wasser.",
+   "material": "1 kg Lehm pro Person\nWasser\nUnterlagen\nHolzspatel\nAlte Kleidung",
+   "wer": "Hirsche",
+   "saison": "warm",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 15,
+     "was": "Lehm kneten und Steine herauslesen"
+    },
+    {
+     "min": 60,
+     "was": "Formen"
+    },
+    {
+     "min": 15,
+     "was": "Zum Trocknen stellen, Hände waschen"
+    }
+   ]
+  },
+  "n_schmuggel": {
+   "titel": "Schmuggelspiel",
+   "stufen": [
+    "pfadfinder"
+   ],
+   "g": "a",
+   "kat": "Spiel und Sport",
+   "ort": "draussen",
+   "text": "Zwei Teams und ein paar Leiter. Im Wohngebiet schmuggeln die Kinder Dinge zu einem Leiter und dürfen dabei nicht vom Zoll erwischt werden.\nSpielfeld klar begrenzen, auf Autos achten, Privatgrundstücke sind tabu. Immer mindestens zu zweit laufen.",
+   "material": "10 Schmuggelkarten pro Person\nWarnwesten für den Zoll\nPlan vom Spielfeld\nTaschenlampen",
+   "wer": "Hirsche",
+   "dauer": 90,
+   "ablauf": [
+    {
+     "min": 15,
+     "was": "Regeln, Grenzen und Gruppen klären"
+    },
+    {
+     "min": 60,
+     "was": "Schmuggeln"
+    },
+    {
+     "min": 15,
+     "was": "Auszählen und auswerten"
+    }
+   ]
+  }
+ }
+}

@@ -166,6 +166,8 @@ window.RR = (() => {
     ich, db: async () => (await da, db), get mail() { return mailVon(user) }, kalenderAn: !!(KAL.key && KAL.id), kalender, einlesen,
     /* Wechselt ein Team die Stufe, müssen seine Zugänge nachziehen, damit der neue Stammleiter sie verwalten kann */
     stufenAuffrischen: async () => { if (!ich.admin || !navigator.onLine || !zug) return; for (const z of [...zug.values()]) { const s = stufeVon(z.team); if (z.stufe !== s) await fs.updateDoc(pfad('zugang/' + z.mail), { stufe: s }) } },
+    /* Erst die neuen Ideen schreiben, dann die alten löschen: bricht es ab, fehlt nichts */
+    ideenNeu: async (neu, alt) => { netz(); const l = [...Object.entries(neu).map(([i, d]) => ['ideen/' + i, d]), ...alt.filter(i => !(i in neu)).map(i => ['ideen/' + i, null])]; for (let i = 0; i < l.length; i += 20) { const b = fs.writeBatch(store); for (const [p, d] of l.slice(i, i + 20)) d ? b.set(pfad(p), d) : b.delete(pfad(p)); await b.commit() } },
     abmelden: async () => { await au.signOut(auth); location.reload() },
     eingeladen: id => { const z = zug?.get(id); return z ? fs.updateDoc(pfad('zugang/' + z.mail), { eingeladen: heute() }) : Promise.resolve() }
   };
