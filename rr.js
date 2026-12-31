@@ -1,8 +1,9 @@
 /* Verbindung zu Firebase: Anmeldung, Rechte und Daten. Die App selbst steht in index.html. */
 window.RR = (() => {
   const FB = 'https://www.gstatic.com/firebasejs/13.5.1/', C = window.RR_CONFIG || {}, KAL = window.RR_KALENDER || {};
-  let fs, au, store, auth, user = null, fertig, zu = false, zug = null, liest = false, teams = {};
+  let fs, au, store, auth, user = null, fertig, zu = false, zug = null, liest = false, teams = {}, ablage = '';
   const da = new Promise(r => fertig = r), ich = { admin: false, person: '', team: '', sl: '', gruender: false };
+  const ABL = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
   const mailVon = u => String(u?.email || '').toLowerCase();
 
   /* ---------- Anmeldeseite ---------- */
@@ -77,6 +78,7 @@ window.RR = (() => {
     }, () => { });
     /* Die Verwaltung sieht alle Zugänge, Stammleiter die ihrer Stufe. Auf deren Abfrage wartet der Start nicht */
     const zg = (ich.admin || ich.sl) && new Promise(ok => horch(() => ich.admin ? fs.collection(store, 'zugang') : fs.query(fs.collection(store, 'zugang'), fs.where('stufe', '==', ich.sl)), q => { zug = new Map(q.docs.map(d => [d.data().person, { mail: d.id, ...d.data() }])); zugNeu.forEach(f => f()); ok() }, () => ok())); if (ich.admin) await zg;
+    horch(() => pfad('einstellungen/drive'), q => { ablage = q.data()?.url || ''; dispatchEvent(new Event('rr-ablage')) }, () => { });
     tor(''); fertig();
   }
   const heute = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') };
@@ -183,7 +185,10 @@ window.RR = (() => {
     voll: () => !!vollSeit && vollSeit === gTag(), frei: freiAb, nutzungLaden, nutzung: () => nutz && !zAus ? { l: nutz.l + zahl.l, s: nutz.s + zahl.s } : null,
     /* Erst die neuen Ideen schreiben, dann die alten löschen: bricht es ab, fehlt nichts */
     ideenNeu: async (neu, alt) => { netz(); const l = [...Object.entries(neu).map(([i, d]) => ['ideen/' + i, d]), ...alt.filter(i => !(i in neu)).map(i => ['ideen/' + i, null])]; for (let i = 0; i < l.length; i += 20) { const b = fs.writeBatch(store); for (const [p, d] of l.slice(i, i + 20)) d ? b.set(pfad(p), d) : b.delete(pfad(p)); await b.commit() } },
-    abmelden: async () => { await au.signOut(auth); location.reload() },
+    /* Dateien liegen im Drive des Stamms, in der Idee steht nur Name und Nummer. An diese Adresse geht die Anmeldung, darum nur Google */
+    ablage: () => ABL.test(ablage) ? ablage : '', ablageOk: u => ABL.test(u), ablageSetzen: async u => { netz(); await fs.setDoc(pfad('einstellungen/drive'), { url: u }); ablage = u }, token: () => auth.currentUser.getIdToken(),
+    dateiDazu: (id, d) => { netz(); return fs.updateDoc(pfad('ideen/' + id), { dat: fs.arrayUnion(d) }) }, dateiWeg: (id, d) => { netz(); return fs.updateDoc(pfad('ideen/' + id), { dat: fs.arrayRemove(d) }) },
+    abmelden: async () => { try { await caches.delete('rr-datei-1') } catch { }  await au.signOut(auth); location.reload() },
     eingeladen: id => { const z = zug?.get(id); return z ? fs.updateDoc(pfad('zugang/' + z.mail), { eingeladen: heute() }) : Promise.resolve() }
   };
 })();

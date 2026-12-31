@@ -1,6 +1,6 @@
 /* Damit die App auch ohne Netz startet. Neue Fassungen kommen beim nächsten Öffnen mit Netz von selbst.
    Alle Namen beginnen mit rr-, weil sich mehrere Apps diese Adresse teilen. */
-const APP = 'rr-app-1', FREMD = 'rr-fremd-1', BLEIBT = [APP, FREMD];
+const APP = 'rr-app-1', FREMD = 'rr-fremd-1', BLEIBT = [APP, FREMD, 'rr-datei-1'];
 const DATEIEN = ['./', 'rr.js', 'config.js', 'manifest.webmanifest', 'icon.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(APP).then(c => c.addAll(DATEIEN.map(u => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('rr-') && !BLEIBT.includes(n)).map(n => caches.delete(n)))).then(() => self.clients.claim())));
