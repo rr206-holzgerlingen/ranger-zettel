@@ -1,6 +1,6 @@
 /* PDFs und Bilder im Drive des Stamms, über das Skript drive.gs. Wird erst geladen, wenn jemand Dateien nutzt */
 const C = 'rr-datei-1', MAX = 10 * 1024 * 1024;
-export const TEXT = { zugang: 'Google hat deine Anmeldung nicht erkannt. Öffne die App neu und versuche es noch einmal.', recht: 'Das darf nur, wer die Datei hochgeladen hat, oder die Verwaltung.', art: 'Es gehen nur PDFs und Bilder.', gross: 'Die Datei ist zu groß. Bis 10 MB geht es.', voll: 'Der Drive des Stamms ist voll. Gib der Verwaltung Bescheid.', weg: 'Diese Datei gibt es im Drive nicht mehr.', netz: 'Keine Verbindung. Prüf dein Internet und versuch es noch einmal.', fehler: 'Das hat nicht geklappt. Bitte noch einmal versuchen.' };
+export const TEXT = { zugang: 'Google hat deine Anmeldung nicht erkannt. Öffne die App neu und versuche es noch einmal.', recht: 'Das darf nur, wer die Datei hochgeladen hat, oder die Verwaltung.', art: 'Es gehen nur PDFs und Bilder.', gross: 'Die Datei ist zu groß. Bis 10 MB geht es.', voll: 'Der Drive des Stamms ist voll. Gib der Verwaltung Bescheid.', doppelt: 'Diese Datei ist hier schon dabei.', weg: 'Diese Datei gibt es im Drive nicht mehr.', netz: 'Keine Verbindung. Prüf dein Internet und versuch es noch einmal.', fehler: 'Das hat nicht geklappt. Bitte noch einmal versuchen.' };
 export async function ruf(a, d = {}, url = RR.ablage()) {
   if (!navigator.onLine) throw { art: 'netz' };
   const ab = new AbortController(), t = setTimeout(() => ab.abort(), 12e4); let j;
@@ -18,17 +18,21 @@ async function klein(f) {
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height); b.close();
   return new Promise((ok, no) => c.toBlob(q => q ? ok(q) : no({ art: 'art' }), 'image/jpeg', .85));
 }
-export async function hoch(f, titel) {
+/* da: sagt, ob es die fertige Datei bei der Idee schon gibt */
+export async function hoch(f, titel, da, k) {
   const pdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name); if (!pdf && !f.type.startsWith('image/')) throw { art: 'art' };
   const b = pdf ? new Blob([f], { type: 'application/pdf' }) : await klein(f); if (b.size > MAX) throw { art: 'gross' };
   let n = f.name.replace(/\.[^.]*$/, '').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80); if (!n || !pdf && /^(img|image|bild|photo|foto|dsc|pxl|whatsapp|signal|screenshot)?[\s_\-\d.]*/i.exec(n)[0].length === n.length) n = 'Bild zu ' + titel.replace(/[\\/:*?"<>|]/g, ' ').slice(0, 60);
-  n += pdf ? '.pdf' : '.jpg'; const r = await ruf('hoch', { n, t: b.type, d: await b64(b) }); merken(r.id, b); return { i: r.id, n, t: b.type, g: b.size };
+  n += pdf ? '.pdf' : '.jpg'; if (da(n, b.size)) throw { art: 'doppelt' };
+  const r = await ruf('hoch', { n, k: k || '', t: b.type, d: await b64(b) }); merken(r.id, b); return { i: r.id, n, t: b.type, g: b.size };
 }
 export async function hol(x) {
   try { const a = await (await caches.open(C)).match('datei/' + x.i); if (a) return await a.blob() } catch { }
   const r = await ruf('lies', { id: x.i }), s = atob(r.d), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
   const b = new Blob([u], { type: ['application/pdf', 'image/jpeg', 'image/png'].includes(r.t) ? r.t : 'application/octet-stream' }); merken(x.i, b); return b;
 }
+/* l: [Datei, Thema] */
+export async function ordne(l) { let n = 0; for (let i = 0; i < l.length; i += 25) n += (await ruf('ordne', { l: l.slice(i, i + 25).map(([d, k]) => [d.i, k || '']) })).n; return n }
 export async function weg(x) { try { await ruf('weg', { id: x.i }) } catch (e) { if (e.art !== 'weg') throw e } try { (await caches.open(C)).delete('datei/' + x.i) } catch { } }
 export async function zeige(el, b, name) {
   if (b.type !== 'application/pdf') { const i = new Image(), u = URL.createObjectURL(b); i.alt = name; i.onload = () => URL.revokeObjectURL(u); i.src = u; el.replaceChildren(i); return }

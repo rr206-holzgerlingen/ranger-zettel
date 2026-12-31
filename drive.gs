@@ -1,4 +1,5 @@
-/* RR206 Dateiablage. Läuft im Google-Konto des Stamms und legt PDFs und Bilder in den Ordner „RR206 Dateien“.
+/* RR206 Dateiablage. Läuft im Google-Konto des Stamms und legt PDFs und Bilder in den Ordner „RR206 Dateien“,
+   darin je Thema in einen eigenen Unterordner.
    Bereitstellen als Web-App: „Ausführen als: Ich“, „Zugriff: Jeder“. „Jeder“ heißt nur, dass die App das Skript erreichen darf.
    Ohne gültige Anmeldung in der App und einen Zugang in der Datenbank gibt es nichts heraus und nimmt nichts an. */
 const PROJEKT = 'rr206-c8cbc', ORDNER = 'RR206 Dateien', MAX = 10 * 1024 * 1024;
@@ -19,7 +20,7 @@ function machen(q) {
   if (q.a === 'stand') {
     if (!ich.admin) return { fehler: 'recht' };
     const o = ordner();
-    return { ok: true, belegt: DriveApp.getStorageUsed(), gesamt: DriveApp.getStorageLimit(), ordner: o.getUrl() };
+    return { ok: true, v: 2, belegt: DriveApp.getStorageUsed(), gesamt: DriveApp.getStorageLimit(), ordner: o.getUrl() };
   }
   if (q.a === 'hoch') {
     const kopf = ARTEN[q.t];
@@ -29,9 +30,19 @@ function machen(q) {
     if (b.length > MAX) return { fehler: 'gross' };
     if (kopf.some((w, i) => (b[i] & 255) !== w)) return { fehler: 'art' };
     const name = String(q.n || 'Datei').replace(/[\\\/\u0000-\u001f]/g, ' ').slice(0, 120);
-    const f = ordner().createFile(Utilities.newBlob(b, q.t, name));
+    const f = thema(q.k).createFile(Utilities.newBlob(b, q.t, name));
     f.setDescription('Hochgeladen in RR206 von ' + ich.mail);
     return { ok: true, id: f.getId() };
+  }
+  if (q.a === 'ordne') { // Dateien in den Ordner ihres Themas schieben
+    let n = 0;
+    for (const [id, k] of (Array.isArray(q.l) ? q.l : []).slice(0, 100)) {
+      const f = datei(id); if (!f) continue;
+      const o = thema(k), p = f.getParents();
+      if (p.hasNext() && p.next().getId() === o.getId()) continue;
+      f.moveTo(o); n++;
+    }
+    return { ok: true, n: n };
   }
   const f = datei(q.id);
   if (!f) return { fehler: 'weg' };
@@ -75,14 +86,26 @@ function ordner() {
   } finally { s.releaseLock(); }
 }
 
-/* Nur Dateien aus dem eigenen Ordner, nie etwas anderes aus dem Drive */
+/* Unterordner für ein Thema. Umbenennen im Drive geht, dann entsteht beim nächsten Mal ein neuer */
+function thema(k) {
+  const name = String(k || '').replace(/[\\\/\u0000-\u001f]/g, ' ').trim().slice(0, 60) || 'Ohne Thema', o = ordner(), s = LockService.getScriptLock();
+  s.waitLock(20000);
+  try {
+    const l = o.getFoldersByName(name);
+    while (l.hasNext()) { const u = l.next(); if (!u.isTrashed()) return u; }
+    return o.createFolder(name);
+  } finally { s.releaseLock(); }
+}
+
+/* Nur Dateien aus dem eigenen Ordner und seinen Unterordnern, nie etwas anderes aus dem Drive */
 function datei(id) {
   const soll = PropertiesService.getScriptProperties().getProperty('ordner');
   if (!soll || typeof id !== 'string' || !/^[\w-]{10,}$/.test(id)) return null;
   try {
-    const f = DriveApp.getFileById(id), p = f.getParents();
+    const f = DriveApp.getFileById(id);
     if (f.isTrashed()) return null;
-    while (p.hasNext()) if (p.next().getId() === soll) return f;
+    let p = f.getParents();
+    for (let i = 0; i < 4 && p.hasNext(); i++) { const o = p.next(); if (o.getId() === soll) return f; p = o.getParents(); }
   } catch (x) { }
   return null;
 }
