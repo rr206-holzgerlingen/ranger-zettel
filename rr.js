@@ -1,7 +1,7 @@
 /* Verbindung zu Firebase: Anmeldung, Rechte und Daten. Die App selbst steht in index.html. */
 window.RR = (() => {
   const FB = 'https://www.gstatic.com/firebasejs/13.5.1/', C = window.RR_CONFIG || {}, KAL = window.RR_KALENDER || {};
-  let fs, au, store, auth, user = null, fertig, zu = false, zug = null, liest = false;
+  let fs, au, store, auth, user = null, fertig, zu = false, zug = null, liest = false, teams = {};
   const da = new Promise(r => fertig = r), ich = { admin: false, person: '', team: '', sl: '', gruender: false };
   const mailVon = u => String(u?.email || '').toLowerCase();
 
@@ -73,7 +73,8 @@ window.RR = (() => {
       if (q.metadata.fromCache || liest) return; if (!q.exists()) return location.reload();
       const d = q.data(); if (JSON.stringify({ admin: d.admin === true, person: d.person || '', team: d.team || '', sl: d.sl || '', gruender: false }) !== stand) location.reload();
     }, () => { });
-    if (ich.admin) await new Promise(ok => horch(() => fs.collection(store, 'zugang'), q => { zug = new Map(q.docs.map(d => [d.data().person, { mail: d.id, ...d.data() }])); zugNeu.forEach(f => f()); ok() }, () => ok()));
+    /* Die Verwaltung sieht alle Zugänge, Stammleiter die ihrer Stufe. Auf deren Abfrage wartet der Start nicht */
+    const zg = (ich.admin || ich.sl) && new Promise(ok => horch(() => ich.admin ? fs.collection(store, 'zugang') : fs.query(fs.collection(store, 'zugang'), fs.where('stufe', '==', ich.sl)), q => { zug = new Map(q.docs.map(d => [d.data().person, { mail: d.id, ...d.data() }])); zugNeu.forEach(f => f()); ok() }, () => ok())); if (ich.admin) await zg;
     tor(''); fertig();
   }
   const heute = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') };
@@ -100,7 +101,8 @@ window.RR = (() => {
     los(); return () => { aus = true; ab?.() };
   }
   const zugNeu = [], hatAdmin = l => l.admin === true || ['Hauptstammleitung', 'Stammwart'].includes(l.rolle);
-  const zugDaten = (id, l, alt) => ({ person: id, admin: hatAdmin(l), sl: l.rolle === 'Stammleiter' && l.stufe || '', team: l.team || '', ...(alt?.seit && { seit: alt.seit }), ...(alt?.eingeladen && { eingeladen: alt.eingeladen }) });
+  const stufeVon = t => { const T = teams[t], h = heute(); return T ? (T.wechsel || []).filter(w => w.ab <= h).at(-1)?.stufe || T.stufe || '' : '' };
+  const zugDaten = (id, l, alt) => ({ person: id, stufe: stufeVon(l.team), admin: hatAdmin(l), sl: l.rolle === 'Stammleiter' && l.stufe || '', team: l.team || '', ...(alt?.seit && { seit: alt.seit }), ...(alt?.eingeladen && { eingeladen: alt.eingeladen }) });
   /* Person und Zugang gehören zusammen, die Adresse steht nur im Zugang */
   async function leiterSetzen(id, { mail, seit, eingeladen, ...d }) {
     netz(); const b = fs.writeBatch(store), alt = zug?.get(id), m = String(mail || '').trim().toLowerCase();
@@ -127,7 +129,8 @@ window.RR = (() => {
           const F = [ich.team && ['team', ich.team], ich.sl && ['stufe', ich.sl]].filter(Boolean), T = F.map(() => null);
           if (!F.length) { ok({ docs: [] }); return }
           F.forEach(([k, w], i) => horch(() => fs.query(K(), fs.where(k, '==', w)), s => { T[i] = s.docs; if (T.every(Boolean)) ok({ docs: [...new Map(T.flat().map(d => [d.id, doc(d)])).values()] }) }, no));
-        } else if (c === 'leiter') {
+        } else if (c === 'teams') horch(K, s => { teams = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); ok({ docs: s.docs.map(doc) }) }, no);
+        else if (c === 'leiter') {
           let letzt = null; const los = () => letzt && ok({ docs: letzt.map(d => { const z = zug?.get(d.id); return { id: d.id, data: () => ({ ...d.data(), ...(z && { mail: z.mail, seit: z.seit, eingeladen: z.eingeladen }) }) } }) });
           zugNeu.push(los); horch(K, s => { letzt = s.docs; los() }, no);
         } else horch(K, s => ok({ docs: s.docs.map(doc) }), no);
@@ -141,7 +144,7 @@ window.RR = (() => {
   }
   async function uebernehmen(j) {
     const teile = async l => { for (let i = 0; i < l.length; i += 20) { const b = fs.writeBatch(store); l.slice(i, i + 20).forEach(([p, d]) => b.set(pfad(p), d)); await b.commit() } }, von = (c, f = d => d) => Object.entries(j[c] || {}).map(([id, d]) => [c + '/' + id, f(d)]);
-    await teile(von('teams', teamDaten));
+    await teile(von('teams', teamDaten)); teams = { ...teams, ...j.teams };
     const L = Object.entries(j.leiter || {}), wir = (j.leiter?.[ich.person] && ich.person) || (L.find(([, l]) => l.mail === mailVon(user)) || L.find(([, l]) => hatAdmin(l)) || [])[0];
     /* Wer leer angefangen hat, wird mit der eigenen Person aus der Datei zusammengelegt und behält den eingetippten Namen */
     const vor = ich.person && wir && wir !== ich.person ? ich.person : '', ich0 = vor ? (await fs.getDoc(pfad('leiter/' + vor))).data() : null;
@@ -161,6 +164,8 @@ window.RR = (() => {
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
   return {
     ich, db: async () => (await da, db), get mail() { return mailVon(user) }, kalenderAn: !!(KAL.key && KAL.id), kalender, einlesen,
+    /* Wechselt ein Team die Stufe, müssen seine Zugänge nachziehen, damit der neue Stammleiter sie verwalten kann */
+    stufenAuffrischen: async () => { if (!ich.admin || !navigator.onLine || !zug) return; for (const z of [...zug.values()]) { const s = stufeVon(z.team); if (z.stufe !== s) await fs.updateDoc(pfad('zugang/' + z.mail), { stufe: s }) } },
     abmelden: async () => { await au.signOut(auth); location.reload() },
     eingeladen: id => { const z = zug?.get(id); return z ? fs.updateDoc(pfad('zugang/' + z.mail), { eingeladen: heute() }) : Promise.resolve() }
   };

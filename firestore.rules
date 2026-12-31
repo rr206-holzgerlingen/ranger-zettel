@@ -15,20 +15,27 @@ service cloud.firestore {
     function admin() { return gruender() || (hat() && z().admin == true); }
     // Stammleiter der Stufe s
     function sl(s) { return hat() && z().sl != '' && z().sl == s; }
+    // Stammleiter verwalten Teamleiter und Co-Leiter in Teams ihrer Stufe, ohne besondere Rechte zu vergeben
+    function meinTeam(t) { return z().sl != '' && t != '' && z().sl in get(/databases/$(db)/documents/teams/$(t)).data.stufen; }
+    function slZugang(d) { return hat() && d.admin == false && d.sl == '' && d.get('stufe', '') == z().sl && meinTeam(d.team); }
+    function slLeiter(d) { return hat() && d.get('admin', false) == false && d.rolle in ['Teamleiter', 'Co-Leiter'] && meinTeam(d.get('team', '')); }
     function nur(felder) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(felder); }
 
     // Wer darf hinein? Dokumentname ist die Google-Adresse. Adressen sieht nur die Verwaltung.
     match /zugang/{m} {
-      allow read: if admin() || (da() && m == mail());
-      allow create, delete: if admin();
-      allow update: if admin() || (da() && m == mail() && nur(['seit']));
+      allow read: if admin() || (da() && m == mail()) || (hat() && z().sl != '' && resource.data.stufe == z().sl);
+      allow create: if admin() || slZugang(request.resource.data);
+      allow delete: if admin() || slZugang(resource.data);
+      allow update: if admin() || (da() && m == mail() && nur(['seit'])) || (slZugang(resource.data) && slZugang(request.resource.data));
     }
     match /leiter/{id} {
       allow read: if drin();
-      allow create, delete: if admin();
+      allow create: if admin() || slLeiter(request.resource.data);
+      allow delete: if admin() || slLeiter(resource.data);
       // Den eigenen Spitznamen darf jede Person selbst ändern
-      allow update: if admin() || (hat() && z().person == id && nur(['spitz'])
-        && request.resource.data.get('spitz', '') is string && request.resource.data.get('spitz', '').size() <= 30);
+      allow update: if admin() || (slLeiter(resource.data) && slLeiter(request.resource.data))
+        || (hat() && z().person == id && nur(['spitz'])
+          && request.resource.data.get('spitz', '') is string && request.resource.data.get('spitz', '').size() <= 30);
     }
     // stufen enthält alle Stufen, in denen das Team war oder sein wird
     match /teams/{id} {
