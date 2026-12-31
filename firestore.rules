@@ -25,7 +25,10 @@ service cloud.firestore {
     }
     match /leiter/{id} {
       allow read: if drin();
-      allow write: if admin();
+      allow create, delete: if admin();
+      // Den eigenen Spitznamen darf jede Person selbst ändern
+      allow update: if admin() || (hat() && z().person == id && nur(['spitz'])
+        && request.resource.data.get('spitz', '') is string && request.resource.data.get('spitz', '').size() <= 30);
     }
     // stufen enthält alle Stufen, in denen das Team war oder sein wird
     match /teams/{id} {
