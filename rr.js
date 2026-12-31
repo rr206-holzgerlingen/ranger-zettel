@@ -142,9 +142,10 @@ window.RR = (() => {
     const los = () => { if (!aus) ab = fs.onSnapshot(ziel(), s => { if (!s.metadata.fromCache) mal = 0; if (erst) zahl.l += (s.docs?.length || 0) + 2; else if (!s.metadata.fromCache && !s.metadata.hasPendingWrites) zahl.l += s.docChanges?.().length || 1; erst = false; ok(s) }, e => { if (!verboten(e) || ++mal > 3) return no?.(e); setTimeout(los, 1500 * mal) }) };
     los(); return () => { aus = true; ab?.() };
   }
-  const zugNeu = [], hatAdmin = l => l.admin === true || ['Hauptstammleitung', 'Stammwart'].includes(l.rolle);
+  const zugNeu = [], hatAdmin = l => !l.inaktiv && (l.admin === true || ['Hauptstammleitung', 'Stammwart'].includes(l.rolle));
   const stufeVon = t => { const T = teams[t], h = heute(); return T ? (T.wechsel || []).filter(w => w.ab <= h).at(-1)?.stufe || T.stufe || '' : '' };
-  const zugDaten = (id, l, alt) => ({ person: id, stufe: stufeVon(l.team), admin: hatAdmin(l), sl: l.rolle === 'Stammleiter' && l.stufe || '', team: l.team || '', ...(alt?.seit && { seit: alt.seit }), ...(alt?.eingeladen && { eingeladen: alt.eingeladen }) });
+  /* Inaktive behalten den Zugang, aber ohne Team und Rechte. Termine und Ideen sehen sie damit weiter, Pläne nicht */
+  const zugDaten = (id, l, alt) => l.inaktiv ? zugDaten(id, { }, alt) : ({ person: id, stufe: stufeVon(l.team), admin: hatAdmin(l), sl: l.rolle === 'Stammleiter' && l.stufe || '', team: l.team || '', ...(alt?.seit && { seit: alt.seit }), ...(alt?.eingeladen && { eingeladen: alt.eingeladen }) });
   /* Person und Zugang gehören zusammen, die Adresse steht nur im Zugang */
   async function leiterSetzen(id, { mail, seit, eingeladen, ...d }) {
     netz(); const b = fs.writeBatch(store), alt = zug?.get(id), m = String(mail || '').trim().toLowerCase();
