@@ -1,11 +1,11 @@
 /* PDFs und Bilder im Drive des Stamms, über das Skript drive.gs. Wird erst geladen, wenn jemand Dateien nutzt */
 const C = 'rr-datei-1', MAX = 10 * 1024 * 1024;
-export const TEXT = { zugang: 'Google hat deine Anmeldung nicht erkannt. Öffne die App neu und versuche es noch einmal.', recht: 'Das darf nur, wer die Datei hochgeladen hat, oder die Verwaltung.', art: 'Es gehen nur PDFs und Bilder.', gross: 'Die Datei ist zu groß. Bis 10 MB geht es.', voll: 'Der Drive des Stamms ist voll. Gib der Verwaltung Bescheid.', doppelt: 'Diese Datei ist hier schon dabei.', weg: 'Diese Datei gibt es im Drive nicht mehr.', netz: 'Keine Verbindung. Prüf dein Internet und versuch es noch einmal.', fehler: 'Das hat nicht geklappt. Bitte noch einmal versuchen.' };
-export async function ruf(a, d = {}, url = RR.ablage()) {
+export const TEXT = { zugang: 'Google hat deine Anmeldung nicht erkannt. Öffne die App neu und versuche es noch einmal.', recht: 'Das darf nur, wer die Datei hochgeladen hat, oder die Verwaltung.', art: 'Es gehen nur PDFs und Bilder.', gross: 'Die Datei ist zu groß. Bis 10 MB geht es.', voll: 'Der Drive des Stamms ist voll. Gib der Verwaltung Bescheid.', doppelt: 'Diese Datei ist hier schon dabei.', kalender: 'Der Google Kalender ist noch nicht eingerichtet. Das macht einmal die Verwaltung.', weg: 'Diese Datei gibt es im Drive nicht mehr.', netz: 'Keine Verbindung. Prüf dein Internet und versuch es noch einmal.', fehler: 'Das hat nicht geklappt. Bitte noch einmal versuchen.' };
+export async function ruf(a, d = {}, url = RR.ablage(), bleib = false) {
   if (!navigator.onLine) throw { art: 'netz' };
   const ab = new AbortController(), t = setTimeout(() => ab.abort(), 12e4); let j;
   /* Text statt JSON als Art: sonst fragt der Browser vorher an, und das beantwortet Google nicht */
-  try { const r = await fetch(url, { method: 'POST', body: JSON.stringify({ a, token: await RR.token(), ...d }), signal: ab.signal }); j = await r.json() } catch { throw { art: 'netz' } } finally { clearTimeout(t) }
+  try { const r = await fetch(url, { method: 'POST', body: JSON.stringify({ a, token: await RR.token(), ...d }), signal: ab.signal, keepalive: bleib }); j = await r.json() } catch { throw { art: 'netz' } } finally { clearTimeout(t) }
   if (!j?.ok) throw { art: j?.fehler in TEXT ? j.fehler : 'fehler' };
   return j;
 }
