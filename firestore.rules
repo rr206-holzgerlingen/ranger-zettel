@@ -26,6 +26,7 @@ service cloud.firestore {
         && get(einladung(d.code)).data.bis > request.time
         && d.diff(get(einladung(d.code)).data).affectedKeys().hasOnly(['code', 'n', 'bis']);
     }
+    function einteilen(d) { return sl(d.stufe) || (hat() && z().sl != '' && d.art == 'l'); }
     function nur(felder) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(felder); }
 
     // Wer darf hinein? Dokumentname ist die Google-Adresse. Adressen sieht nur die Verwaltung.
@@ -59,11 +60,11 @@ service cloud.firestore {
       allow update: if admin() || (hat() && z().sl in resource.data.stufen && z().sl in request.resource.data.stufen);
       allow delete: if admin() || (hat() && z().sl in resource.data.stufen);
     }
-    // Aufgaben am Termin darf abhaken, wer drin ist
+    // Aufgaben am Termin darf abhaken, wer drin ist. Welche Stufe den Lobpreis macht (zl), legen die Stammleiter fest
     match /termine/{id} {
       allow read: if drin();
       allow create, delete: if admin();
-      allow update: if admin() || (drin() && nur(['aufgaben']));
+      allow update: if admin() || (drin() && nur(['aufgaben'])) || (hat() && z().sl != '' && nur(['zl']));
     }
     // Pläne: lesen das eigene Team und der Stammleiter der Stufe, schreiben nur das eigene Team
     match /plaene/{id} {
@@ -72,13 +73,13 @@ service cloud.firestore {
       allow update: if hat() && z().team != '' && resource.data.team == z().team && request.resource.data.team == z().team;
       allow delete: if hat() && z().team != '' && resource.data.team == z().team;
     }
-    // Andacht und Lobpreis: einteilen darf der Stammleiter der Stufe, absagen die eingeteilte Person
+    // Andacht teilt der Stammleiter der Stufe ein, Lobpreis jeder Stammleiter. Absagen darf die eingeteilte Person
     match /dienste/{id} {
       allow read: if drin();
-      allow create: if admin() || sl(request.resource.data.stufe);
-      allow update: if admin() || (sl(resource.data.stufe) && sl(request.resource.data.stufe))
+      allow create: if admin() || einteilen(request.resource.data);
+      allow update: if admin() || (einteilen(resource.data) && einteilen(request.resource.data))
         || (hat() && z().person != '' && resource.data.get('p', '') == z().person && nur(['ab']));
-      allow delete: if admin() || sl(resource.data.stufe);
+      allow delete: if admin() || einteilen(resource.data);
     }
     match /ideen/{id} {
       allow read, write: if drin();
@@ -95,6 +96,10 @@ service cloud.firestore {
       allow update: if drin() && nur(['l', 's']) && request.resource.data.l is int && request.resource.data.s is int
         && request.resource.data.l >= resource.data.l && request.resource.data.s >= resource.data.s;
       allow delete: if admin();
+    }
+    // Daran erkennt die App, ob diese Fassung schon eingetragen ist
+    match /regeln/v2 {
+      allow get: if admin();
     }
     match /einstellungen/{id} {
       allow read: if drin();
