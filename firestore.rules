@@ -60,11 +60,11 @@ service cloud.firestore {
       allow update: if admin() || (hat() && z().sl in resource.data.stufen && z().sl in request.resource.data.stufen);
       allow delete: if admin() || (hat() && z().sl in resource.data.stufen);
     }
-    // Aufgaben am Termin darf abhaken, wer drin ist. Welche Stufe den Lobpreis macht (zl), legen die Stammleiter fest
+    // Aufgaben am Termin darf abhaken, wer drin ist. Welche Stufe den Lobpreis macht (zl) und wer in der Gemeinde ist (gem), legen die Stammleiter fest
     match /termine/{id} {
       allow read: if drin();
       allow create, delete: if admin();
-      allow update: if admin() || (drin() && nur(['aufgaben'])) || (hat() && z().sl != '' && nur(['zl']));
+      allow update: if admin() || (drin() && nur(['aufgaben'])) || (hat() && z().sl != '' && nur(['zl', 'gem']));
     }
     // Pläne: lesen das eigene Team und der Stammleiter der Stufe, schreiben nur das eigene Team
     match /plaene/{id} {
@@ -98,7 +98,7 @@ service cloud.firestore {
       allow delete: if admin();
     }
     // Daran erkennt die App, ob diese Fassung schon eingetragen ist
-    match /regeln/v2 {
+    match /regeln/v3 {
       allow get: if admin();
     }
     match /einstellungen/{id} {
