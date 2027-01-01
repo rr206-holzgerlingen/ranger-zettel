@@ -1,5 +1,5 @@
 /* RR206 Dateiablage. Läuft im Google-Konto des Stamms und legt PDFs und Bilder in den Ordner „RR206 Dateien“,
-   darin je Thema in einen eigenen Unterordner. Führt außerdem je Team einen Google Kalender, den sich die Leiter freigeben lassen.
+   darin je Thema in einen eigenen Unterordner. Führt außerdem für jeden Leiter, der das möchte, einen Google Kalender.
    Dafür links bei „Dienste“ die „Google Calendar API“ hinzufügen und einmal die Funktion „einrichten“ ausführen.
    Bereitstellen als Web-App: „Ausführen als: Ich“, „Zugriff: Jeder“. „Jeder“ heißt nur, dass die App das Skript erreichen darf.
    Ohne gültige Anmeldung in der App und einen Zugang in der Datenbank gibt es nichts heraus und nimmt nichts an. */
@@ -24,7 +24,7 @@ function machen(q) {
   if (q.a === 'stand') {
     if (!ich.admin) return { fehler: 'recht' };
     const o = ordner();
-    return { ok: true, v: 3, kal: typeof Calendar !== 'undefined', belegt: DriveApp.getStorageUsed(), gesamt: DriveApp.getStorageLimit(), ordner: o.getUrl() };
+    return { ok: true, v: 4, kal: typeof Calendar !== 'undefined', belegt: DriveApp.getStorageUsed(), gesamt: DriveApp.getStorageLimit(), ordner: o.getUrl() };
   }
   if (q.a === 'hoch') {
     const kopf = ARTEN[q.t];
@@ -48,7 +48,7 @@ function machen(q) {
     }
     return { ok: true, n: n };
   }
-  if (/^kal/.test(q.a)) return kalender(q, ich);
+  if (/^kp/.test(q.a)) return kalender(q, ich);
   const f = datei(q.id);
   if (!f) return { fehler: 'weg' };
   if (q.a === 'lies') {
@@ -76,44 +76,70 @@ function wer(token) {
   const r = UrlFetchApp.fetch('https://firestore.googleapis.com/v1/projects/' + PROJEKT + '/databases/(default)/documents/zugang/' + encodeURIComponent(mail), { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true });
   if (r.getResponseCode() !== 200) return null;
   const d = JSON.parse(r.getContentText()).fields || {};
-  return { mail: mail, team: String((d.team && d.team.stringValue) || ''), admin: !!(d.admin && d.admin.booleanValue === true) };
+  return { mail: mail, team: String((d.team && d.team.stringValue) || ''), person: String((d.person && d.person.stringValue) || ''), admin: !!(d.admin && d.admin.booleanValue === true) };
 }
 
-/* ---------- Kalender je Team ----------
-   Jeder kommt nur an den Kalender des eigenen Teams und kann ihn nur für die eigene Adresse freigeben */
+/* ---------- Kalender je Person ----------
+   Jeder Leiter hat auf Wunsch einen eigenen Kalender mit seiner Auswahl. Die App eines Teams schickt alle Termine des Teams,
+   das Skript stellt daraus für jede Person aus dem Team den passenden Kalender zusammen. Jeder kommt nur an seinen eigenen. */
 function kalender(q, ich) {
   if (typeof Calendar === 'undefined') return { fehler: 'kalender' };
-  const P = PropertiesService.getScriptProperties(), s = LockService.getScriptLock();
-  s.waitLock(25000);
+  if (!/^[\w-]{1,80}$/.test(ich.person)) return { fehler: 'recht' };
+  const P = PropertiesService.getScriptProperties(), s = LockService.getScriptLock(), k = 'kp_' + ich.person, gruppe = ich.team || 'p:' + ich.person;
+  const lies = x => { const w = P.getProperty(x); return w ? JSON.parse(w) : null; }, merk = (x, w) => P.setProperty(x, JSON.stringify(w));
+  const weg = (x, id) => { try { Calendar.Calendars.remove(id); } catch (e) { if (!/not found|404|410|deleted/i.test(String(e))) throw e; } P.deleteProperty(x); P.deleteProperty(x.replace(/^kp_/, 'kh_')); };
+  s.waitLock(28000);
   try {
-    if (q.a === 'kalwer') { // Die Verwaltung meldet, wer in welchem Team ist. Alle anderen verlieren die Freigabe
+    if (q.a === 'kpwer') { // Die Verwaltung meldet den Stand aller Leiter: gelöschte verlieren den Kalender, beim Teamwechsel wird er geleert und neu gefüllt
       if (!ich.admin) return { fehler: 'recht' };
       const w = q.w && typeof q.w === 'object' ? q.w : {}, alle = P.getProperties(); let n = 0;
       if (!Object.keys(w).length) return { ok: true, n: 0 };
-      for (const k in alle) {
-        if (!/^kal_/.test(k)) continue;
-        let l; try { l = Calendar.Acl.list(alle[k], { maxResults: 250 }).items || []; } catch (x) { continue; }
-        for (const a of l) if (a.role === 'reader' && a.scope.type === 'user' && w[String(a.scope.value).toLowerCase()] !== k.slice(4)) { Calendar.Acl.remove(alle[k], a.id); n++; }
+      for (const x in alle) {
+        if (/^kal_/.test(x)) { weg(x, alle[x]); P.deleteProperty(x.replace('kal_', 'kalh_')); n++; continue; } // frühere Teamkalender
+        if (!/^kp_/.test(x)) continue;
+        const p = x.slice(3), e = JSON.parse(alle[x]), l = w[p];
+        if (!l || String(l.m).toLowerCase() !== e.mail) { weg(x, e.id); n++; continue; }
+        const g = l.t || 'p:' + p;
+        if (g !== e.g) { e.g = g; merk(x, e); eintragen(e.id, [], P, 'kh_' + p); n++; }
       }
       return { ok: true, n: n };
     }
-    if (!/^[\w-]{1,80}$/.test(ich.team)) return { fehler: 'recht' };
-    const k = 'kal_' + ich.team; let id = P.getProperty(k);
-    if (id) { try { Calendar.Calendars.get(id); } catch (x) { if (!/not found|404/i.test(String(x))) throw x; id = null; P.deleteProperty(k); } }
-    const regel = 'user:' + ich.mail, url = i => 'https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(i);
-    const dabei = () => { try { return Calendar.Acl.get(id, regel).role !== 'none'; } catch (x) { return false; } };
-    if (q.a === 'kalstand') return { ok: true, an: !!id && dabei(), url: id ? url(id) : '' };
-    if (q.a === 'kalaus') { if (id && dabei() && Calendar.Acl.get(id, regel).role === 'reader') Calendar.Acl.remove(id, regel); return { ok: true }; }
-    if (q.a !== 'kal' && q.a !== 'kalan') return { fehler: 'fehler' };
-    if (!id) {
-      if (q.a === 'kal') return { ok: true, keiner: true };
-      id = Calendar.Calendars.insert({ summary: 'RR206 ' + String(q.n || 'Team').slice(0, 60), description: 'Kommt aus der App RR206. Änderungen bitte dort eintragen.', timeZone: 'Europe/Berlin' }).id;
-      P.setProperty(k, id); P.deleteProperty('kalh_' + ich.team);
+    let e = lies(k);
+    if (e && (e.g !== gruppe || e.mail !== ich.mail)) {
+      if (e.mail !== ich.mail) { weg(k, e.id); e = null; } else { e.g = gruppe; merk(k, e); eintragen(e.id, [], P, 'kh_' + ich.person); }
     }
-    const n = eintragen(id, Array.isArray(q.l) ? q.l.slice(0, 90) : [], P, 'kalh_' + ich.team);
-    if (q.a === 'kalan' && !dabei()) Calendar.Acl.insert({ role: 'reader', scope: { type: 'user', value: ich.mail } }, id, { sendNotifications: true });
-    return { ok: true, n: n, an: q.a === 'kalan' || undefined, url: url(id) };
+    const url = i => ({ url: 'https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(i), set: 'https://calendar.google.com/calendar/r/settings/calendar/' + Utilities.base64Encode(i).replace(/=+$/, '') });
+    if (e) { try { Calendar.Calendars.get(e.id); } catch (x) { if (!/not found|404/i.test(String(x))) throw x; P.deleteProperty(k); P.deleteProperty('kh_' + ich.person); e = null; } }
+    if (q.a === 'kpstand') return Object.assign({ ok: true, an: !!e, o: e ? e.o : null }, e ? url(e.id) : {});
+    if (q.a === 'kpaus') { if (e) weg(k, e.id); return { ok: true }; }
+    const L = Array.isArray(q.l) ? q.l.slice(0, 250) : [];
+    if (q.a === 'kpan') {
+      const o = q.o || {}, f = (x, r) => (Array.isArray(x) ? x : []).filter(y => r.includes(y)), neu = !e;
+      if (neu) e = { id: Calendar.Calendars.insert({ summary: 'RR206', description: 'Kommt aus der App RR206. Was hier steht, stellst du dort ein.', timeZone: 'Europe/Berlin' }).id, mail: ich.mail };
+      e.g = gruppe; e.o = { t: f(o.t, KARTEN), i: f(o.i, ['da', 'an', 'mat']), fort: o.fort === true }; merk(k, e);
+      const n = eintragen(e.id, auswahl(L, e.o, ich.person), P, 'kh_' + ich.person);
+      try { Calendar.Acl.get(e.id, 'user:' + ich.mail); } catch (x) { Calendar.Acl.insert({ role: 'reader', scope: { type: 'user', value: ich.mail } }, e.id, { sendNotifications: true }); }
+      return Object.assign({ ok: true, n: n, an: true, neu: neu, o: e.o }, url(e.id));
+    }
+    if (q.a !== 'kp') return { fehler: 'fehler' };
+    const alle = P.getProperties(); let da = 0, n = 0;
+    for (const x in alle) {
+      if (!/^kp_/.test(x)) continue;
+      const w = JSON.parse(alle[x]), p = x.slice(3); if (w.g !== gruppe) continue;
+      try { n += eintragen(w.id, auswahl(L, w.o, p), P, 'kh_' + p); da++; } catch (f) { if (/not found|404/i.test(String(f))) P.deleteProperty(x); else throw f; }
+    }
+    return { ok: true, n: n, keiner: !da };
   } finally { s.releaseLock(); }
+}
+
+const KARTEN = ['treff', 'frei', 'stufe', 'aktion', 'dienst', 'aufg'];
+/* Aus allen Terminen des Teams das, was diese Person haben möchte */
+function auswahl(l, o, p) {
+  const t = v => String(v || '');
+  return l.filter(x => x && o.t.includes(x.k) && (!x.w || x.w.includes(p)) && !(o.fort && x.f && x.f.includes(p))).map(x => ({
+    id: x.id, a: x.a, b: x.b, o: x.o, t: (x.f && x.f.includes(p) ? 'Ohne dich: ' : '') + t(x.t),
+    d: [x.zu, o.i.includes('da') && x.da, o.i.includes('an') && x.an, x.x, o.i.includes('mat') && x.mat, x.u].filter(Boolean).join('\n\n')
+  }));
 }
 
 const hexe = t => Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, t, Utilities.Charset.UTF_8).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');

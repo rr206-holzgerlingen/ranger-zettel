@@ -7,7 +7,7 @@ App für den Stamm RR206 Holzgerlingen: Programm der Teams, Andacht und Lobpreis
 - `config.js`: Zugangsdaten des Firebase-Projekts (nicht geheim) und der Schlüssel für den öffentlichen Kalender
 - `firestore.rules`: Regeln für die Firebase-Konsole
 - `export.js` und `vendor/`: Excel und PDF, gebaut mit jsPDF 2.5.2 und AutoTable 3.8.4 (MIT-Lizenz)
-- `dateien.js` und `drive.gs`: PDFs und Bilder zu Ideen. `drive.gs` läuft als Google Apps Script im Konto des Stamms und legt die Dateien in dessen Drive. Dasselbe Skript führt je Team einen Google Kalender (Dienst „Google Calendar API“ nötig), den sich Leiter in der App freigeben lassen. Vorschau mit PDF.js 4.10.38 (Apache-Lizenz 2.0)
+- `dateien.js` und `drive.gs`: PDFs und Bilder zu Ideen. `drive.gs` läuft als Google Apps Script im Konto des Stamms und legt die Dateien in dessen Drive. Dasselbe Skript führt für jeden Leiter, der das möchte, einen Google Kalender mit eigener Auswahl (Dienst „Google Calendar API“ nötig). Vorschau mit PDF.js 4.10.38 (Apache-Lizenz 2.0)
 - `ki-anleitung.txt`: Anleitung für eine KI, damit sie eine einzelne Idee im passenden Format schreibt
 - `ideen.json`: Ideenliste zum Einspielen
 - `sw.js`: startet die App auch ohne Netz
