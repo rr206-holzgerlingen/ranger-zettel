@@ -1,7 +1,7 @@
 /* Verbindung zu Firebase: Anmeldung, Rechte und Daten. Die App selbst steht in index.html. */
 window.RR = (() => {
   const FB = 'https://www.gstatic.com/firebasejs/13.5.1/', C = window.RR_CONFIG || {}, KAL = window.RR_KALENDER || {};
-  let fs, au, store, auth, user = null, fertig, zu = false, zug = null, liest = false, teams = {}, ablage = '', einl = null, code = '';
+  let fs, au, store, auth, user = null, fertig, zu = false, zug = null, liest = false, teams = {}, ablage = '', regelnAlt = false, einl = null, code = '';
   const da = new Promise(r => fertig = r), ich = { admin: false, person: '', team: '', sl: '', gruender: false };
   const ABL = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
   const mailVon = u => String(u?.email || '').toLowerCase();
@@ -87,7 +87,7 @@ window.RR = (() => {
     }, () => { });
     /* Die Verwaltung sieht alle Zugänge, Stammleiter die ihrer Stufe. Auf deren Abfrage wartet der Start nicht */
     const zg = (ich.admin || ich.sl) && new Promise(ok => horch(() => ich.admin ? fs.collection(store, 'zugang') : fs.query(fs.collection(store, 'zugang'), fs.where('stufe', '==', ich.sl)), q => { zug = new Map(q.docs.map(d => [d.data().person, { mail: d.id, ...d.data() }])); zugNeu.forEach(f => f()); ok() }, () => ok())); if (ich.admin) await zg;
-    if (ich.admin || ich.sl) horch(() => ich.admin ? fs.collection(store, 'einladungen') : fs.query(fs.collection(store, 'einladungen'), fs.where('stufe', '==', ich.sl)), q => { einl = new Map(q.docs.map(d => [d.data().person, { code: d.id, ...d.data() }])); zugNeu.forEach(f => f()) }, () => { });
+    if (ich.admin || ich.sl) horch(() => ich.admin ? fs.collection(store, 'einladungen') : fs.query(fs.collection(store, 'einladungen'), fs.where('stufe', '==', ich.sl)), q => { einl = new Map(q.docs.map(d => [d.data().person, { code: d.id, ...d.data() }])); zugNeu.forEach(f => f()) }, e => { if (ich.admin && verboten(e)) { regelnAlt = true; dispatchEvent(new Event('rr-offen')) } });
     horch(() => pfad('einstellungen/drive'), q => { ablage = q.data()?.url || ''; dispatchEvent(new Event('rr-ablage')) }, () => { });
     tor(''); fertig();
   }
@@ -212,6 +212,8 @@ window.RR = (() => {
     ich, db: async () => (await da, db), get mail() { return mailVon(user) }, kalenderAn: !!(KAL.key && KAL.id), kalender, einlesen,
     /* Wechselt ein Team die Stufe, müssen seine Zugänge nachziehen, damit der neue Stammleiter sie verwalten kann */
     stufenAuffrischen: async () => { if (!ich.admin || !navigator.onLine || !zug) return; for (const z of [...zug.values()]) { const s = stufeVon(z.team); if (z.stufe !== s) await fs.updateDoc(pfad('zugang/' + z.mail), { stufe: s }) } for (const e of [...(einl?.values() || [])]) { const s = stufeVon(e.team); if (e.stufe !== s) await fs.updateDoc(pfad('einladungen/' + e.code), { stufe: s }) } },
+    /* Lehnt die Datenbank etwas ab, das die Verwaltung dürfen muss, stehen dort noch ältere Regeln */
+    regelnAlt: () => regelnAlt,
     voll: () => !!vollSeit && vollSeit === gTag(), frei: freiAb, nutzungLaden, nutzung: () => nutz && !zAus ? { l: nutz.l + zahl.l, s: nutz.s + zahl.s } : null,
     /* Erst die neuen Ideen schreiben, dann die alten löschen: bricht es ab, fehlt nichts */
     ideenNeu: async (neu, alt) => { netz(); const l = [...Object.entries(neu).map(([i, d]) => ['ideen/' + i, d]), ...alt.filter(i => !(i in neu)).map(i => ['ideen/' + i, null])]; for (let i = 0; i < l.length; i += 20) { const b = fs.writeBatch(store); for (const [p, d] of l.slice(i, i + 20)) d ? b.set(pfad(p), d) : b.delete(pfad(p)); await b.commit() } },

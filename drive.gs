@@ -24,7 +24,7 @@ function machen(q) {
   if (q.a === 'stand') {
     if (!ich.admin) return { fehler: 'recht' };
     const o = ordner();
-    return { ok: true, v: 4, kal: typeof Calendar !== 'undefined', belegt: DriveApp.getStorageUsed(), gesamt: DriveApp.getStorageLimit(), ordner: o.getUrl() };
+    return { ok: true, v: 5, kal: typeof Calendar !== 'undefined', belegt: DriveApp.getStorageUsed(), gesamt: DriveApp.getStorageLimit(), ordner: o.getUrl() };
   }
   if (q.a === 'hoch') {
     const kopf = ARTEN[q.t];
@@ -80,14 +80,20 @@ function wer(token) {
 }
 
 /* ---------- Kalender je Person ----------
-   Jeder Leiter hat auf Wunsch einen eigenen Kalender mit seiner Auswahl. Die App eines Teams schickt alle Termine des Teams,
-   das Skript stellt daraus für jede Person aus dem Team den passenden Kalender zusammen. Jeder kommt nur an seinen eigenen. */
+   Jeder Leiter hat auf Wunsch einen kleinen eigenen Kalender „RR206“: seine Dienste und Programme und die Erinnerungen dazu.
+   Die App eines Teams schickt die Termine des Teams, das Skript stellt daraus für jede Person ihren Kalender zusammen. Jeder kommt nur an seinen eigenen.
+   kp_ = Kalender, Team und Auswahl einer Person, kr_ = ihre einzelnen Erinnerungen, kh_ = Stand beim letzten Eintragen */
+const ARTEN_K = ['dienst', 'zust', 'treff', 'aufg'];
+
 function kalender(q, ich) {
   if (typeof Calendar === 'undefined') return { fehler: 'kalender' };
   if (!/^[\w-]{1,80}$/.test(ich.person)) return { fehler: 'recht' };
-  const P = PropertiesService.getScriptProperties(), s = LockService.getScriptLock(), k = 'kp_' + ich.person, gruppe = ich.team || 'p:' + ich.person;
+  const P = PropertiesService.getScriptProperties(), s = LockService.getScriptLock(), ip = ich.person, k = 'kp_' + ip, gruppe = ich.team || 'p:' + ip;
   const lies = x => { const w = P.getProperty(x); return w ? JSON.parse(w) : null; }, merk = (x, w) => P.setProperty(x, JSON.stringify(w));
-  const weg = (x, id) => { try { Calendar.Calendars.remove(id); } catch (e) { if (!/not found|404|410|deleted/i.test(String(e))) throw e; } P.deleteProperty(x); P.deleteProperty(x.replace(/^kp_/, 'kh_')); };
+  const fehlt = f => /not found|404|410|deleted/i.test(String(f));
+  const tot = id => { try { Calendar.Calendars.remove(id); } catch (f) { if (!fehlt(f)) throw f; } };
+  const vergiss = p => ['kp_', 'kr_', 'kh_'].forEach(v => P.deleteProperty(v + p));
+  const fuellen = (p, e, l) => eintragen(e.id, zusammen(l, auswahlVon(e.o), lies('kr_' + p) || [], p), P, 'kh_' + p);
   s.waitLock(28000);
   try {
     if (q.a === 'kpwer') { // Die Verwaltung meldet den Stand aller Leiter: gelöschte verlieren den Kalender, beim Teamwechsel wird er geleert und neu gefüllt
@@ -95,51 +101,82 @@ function kalender(q, ich) {
       const w = q.w && typeof q.w === 'object' ? q.w : {}, alle = P.getProperties(); let n = 0;
       if (!Object.keys(w).length) return { ok: true, n: 0 };
       for (const x in alle) {
-        if (/^kal_/.test(x)) { weg(x, alle[x]); P.deleteProperty(x.replace('kal_', 'kalh_')); n++; continue; } // frühere Teamkalender
+        if (/^kal_/.test(x)) { tot(alle[x]); P.deleteProperty(x); P.deleteProperty(x.replace('kal_', 'kalh_')); n++; continue; } // frühere Teamkalender
         if (!/^kp_/.test(x)) continue;
         const p = x.slice(3), e = JSON.parse(alle[x]), l = w[p];
-        if (!l || String(l.m).toLowerCase() !== e.mail) { weg(x, e.id); n++; continue; }
+        if (!l || String(l.m).toLowerCase() !== e.mail) { tot(e.id); vergiss(p); n++; continue; }
         const g = l.t || 'p:' + p;
         if (g !== e.g) { e.g = g; merk(x, e); eintragen(e.id, [], P, 'kh_' + p); n++; }
       }
       return { ok: true, n: n };
     }
-    let e = lies(k);
-    if (e && (e.g !== gruppe || e.mail !== ich.mail)) {
-      if (e.mail !== ich.mail) { weg(k, e.id); e = null; } else { e.g = gruppe; merk(k, e); eintragen(e.id, [], P, 'kh_' + ich.person); }
-    }
-    const url = i => ({ url: 'https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(i), set: 'https://calendar.google.com/calendar/r/settings/calendar/' + Utilities.base64Encode(i).replace(/=+$/, '') });
-    if (e) { try { Calendar.Calendars.get(e.id); } catch (x) { if (!/not found|404/i.test(String(x))) throw x; P.deleteProperty(k); P.deleteProperty('kh_' + ich.person); e = null; } }
-    if (q.a === 'kpstand') return Object.assign({ ok: true, an: !!e, o: e ? e.o : null }, e ? url(e.id) : {});
-    if (q.a === 'kpaus') { if (e) weg(k, e.id); return { ok: true }; }
     const L = Array.isArray(q.l) ? q.l.slice(0, 250) : [];
-    if (q.a === 'kpan') {
-      const o = q.o || {}, f = (x, r) => (Array.isArray(x) ? x : []).filter(y => r.includes(y)), neu = !e;
-      if (neu) e = { id: Calendar.Calendars.insert({ summary: 'RR206', description: 'Kommt aus der App RR206. Was hier steht, stellst du dort ein.', timeZone: 'Europe/Berlin' }).id, mail: ich.mail };
-      e.g = gruppe; e.o = { t: f(o.t, KARTEN), i: f(o.i, ['da', 'an', 'mat']), fort: o.fort === true }; merk(k, e);
-      const n = eintragen(e.id, auswahl(L, e.o, ich.person), P, 'kh_' + ich.person);
+    if (q.a === 'kp') {
+      const alle = P.getProperties(); let da = 0, n = 0;
+      for (const x in alle) {
+        if (!/^kp_/.test(x)) continue;
+        const e = JSON.parse(alle[x]), p = x.slice(3); if (e.g !== gruppe && p !== ip) continue;
+        if (p === ip && e.g !== gruppe) { e.g = gruppe; merk(x, e); }
+        da++; try { n += fuellen(p, e, L); } catch (f) { if (fehlt(f)) vergiss(p); else throw f; }
+      }
+      return { ok: true, n: n, keiner: !da };
+    }
+    let e = lies(k);
+    if (e && e.mail !== ich.mail) { tot(e.id); vergiss(ip); e = null; }
+    if (e) try { Calendar.Calendars.get(e.id); } catch (f) { if (!fehlt(f)) throw f; vergiss(ip); e = null; }
+    const antwort = x => Object.assign({ ok: true, an: !!e, o: e ? auswahlVon(e.o) : null, l: lies('kr_' + ip) || [] }, e ? { url: 'https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(e.id), set: 'https://calendar.google.com/calendar/r/settings/calendar/' + Utilities.base64Encode(e.id).replace(/=+$/, '') } : {}, x);
+    if (q.a === 'kpstand') return antwort();
+    if (q.a === 'kpaus') { if (e) { tot(e.id); vergiss(ip); e = null; } return antwort(); }
+    let neu = false;
+    const anlegen = o => {
+      if (!e) { neu = true; e = { id: Calendar.Calendars.insert({ summary: 'RR206', description: 'Dienste, Programme und Erinnerungen aus der App RR206.', timeZone: 'Europe/Berlin' }).id, mail: ich.mail, o: o }; }
+      e.g = gruppe; merk(k, e);
+    };
+    const fertig = () => {
+      fuellen(ip, e, L);
       try { Calendar.Acl.get(e.id, 'user:' + ich.mail); } catch (x) { Calendar.Acl.insert({ role: 'reader', scope: { type: 'user', value: ich.mail } }, e.id, { sendNotifications: true }); }
-      return Object.assign({ ok: true, n: n, an: true, neu: neu, o: e.o }, url(e.id));
+      return antwort({ neu: neu });
+    };
+    if (q.a === 'kpan') { const o = auswahlVon(Object.assign({}, q.o, { v: 2 })); anlegen(o); e.o = o; merk(k, e); return fertig(); }
+    if (q.a === 'kpr') { // eine einzelne Erinnerung anlegen oder löschen
+      const x = q.x || {}, da = L.map(y => y.k + ':' + y.id), l = (lies('kr_' + ip) || []).filter(y => !(y.k === x.k && y.tage === x.tage && y.uhr === x.uhr) && da.includes(y.k));
+      if (!/^(treff|stufe|aktion|dienst):[\w|-]{1,120}$/.test(x.k) || !tageOk(x.tage) || !UHR.test(x.uhr)) return { fehler: 'fehler' };
+      if (!q.aus) { if (l.length >= 50) return { fehler: 'viele' }; l.push({ k: x.k, tage: x.tage, uhr: x.uhr, t: String(x.t || '').slice(0, 100) }); anlegen({ v: 2, t: [], d: [], z: [], uhr: '18:00' }); }
+      P.setProperty('kr_' + ip, JSON.stringify(l));
+      return e ? fertig() : antwort();
     }
-    if (q.a !== 'kp') return { fehler: 'fehler' };
-    const alle = P.getProperties(); let da = 0, n = 0;
-    for (const x in alle) {
-      if (!/^kp_/.test(x)) continue;
-      const w = JSON.parse(alle[x]), p = x.slice(3); if (w.g !== gruppe) continue;
-      try { n += eintragen(w.id, auswahl(L, w.o, p), P, 'kh_' + p); da++; } catch (f) { if (/not found|404/i.test(String(f))) P.deleteProperty(x); else throw f; }
-    }
-    return { ok: true, n: n, keiner: !da };
+    return { fehler: 'fehler' };
   } finally { s.releaseLock(); }
 }
 
-const KARTEN = ['treff', 'frei', 'stufe', 'aktion', 'dienst', 'aufg'];
-/* Aus allen Terminen des Teams das, was diese Person haben möchte */
-function auswahl(l, o, p) {
-  const t = v => String(v || '');
-  return l.filter(x => x && o.t.includes(x.k) && (!x.w || x.w.includes(p)) && !(o.fort && x.f && x.f.includes(p))).map(x => ({
-    id: x.id, a: x.a, b: x.b, o: x.o, t: (x.f && x.f.includes(p) ? 'Ohne dich: ' : '') + t(x.t),
-    d: [x.zu, o.i.includes('da') && x.da, o.i.includes('an') && x.an, x.x, o.i.includes('mat') && x.mat, x.u].filter(Boolean).join('\n\n')
-  }));
+const UHR = /^([01]\d|2[0-3]):[0-5]\d$/, tageOk = t => t >= 0 && t <= 60 && t % 1 === 0;
+/* t = was hinein soll, d und z = wie viele Tage vorher an eigene Dienste und eigene Programme erinnert wird */
+function auswahlVon(o) {
+  if (!o || o.v !== 2) return { v: 2, t: ['dienst', 'zust'], d: [3], z: [7], uhr: '18:00' };
+  const r = x => (Array.isArray(x) ? x : []).filter(tageOk).slice(0, 6);
+  return { v: 2, t: (Array.isArray(o.t) ? o.t : []).filter(x => ARTEN_K.includes(x)), d: r(o.d), z: r(o.z), uhr: UHR.test(o.uhr) ? o.uhr : '18:00' };
+}
+
+/* Alles, was im Kalender dieser Person stehen soll. Erinnerungen hängen an ihrem Termin: wird er verlegt, wandern sie mit,
+   fällt er weg oder ist jemand anderes dran, verschwinden sie */
+function zusammen(l, o, r, p) {
+  const heute = Utilities.formatDate(new Date(), 'Europe/Berlin', 'yyyy-MM-dd'), aus = [], drin = {}, tag = x => String(x.a).slice(8, 10) + '.' + String(x.a).slice(5, 7) + '.', text = l => l.filter(Boolean).join('\n\n');
+  const erinnern = (x, tage, uhr, titel) => {
+    const id = [x.k, x.id, tage, uhr].join('|'), d = new Date(String(x.a).slice(0, 10) + 'T12:00:00Z'); if (drin[id]) return; drin[id] = 1;
+    d.setUTCDate(d.getUTCDate() - tage);
+    const t = d.toISOString().slice(0, 10); if (t < heute) return;
+    const m = +uhr.slice(3) + 15, h = +uhr.slice(0, 2), ende = m > 59 && h === 23 ? '23:59' : ('0' + (h + (m > 59 ? 1 : 0))).slice(-2) + ':' + ('0' + m % 60).slice(-2);
+    aus.push({ id: id, a: t + 'T' + uhr + ':00', b: t + 'T' + ende + ':00', frei: true, t: titel, d: text([x.t + ' am ' + tag(x) + (x.a.length > 10 ? ' um ' + x.a.slice(11, 16) + ' Uhr' : ''), x.u]) });
+  };
+  for (const x of l) {
+    if (!x || x.w && !x.w.includes(p)) continue;
+    const mein = x.k === 'treff' && x.z && x.z.includes(p);
+    if (o.t.includes(x.k) && (x.k !== 'treff' || x.g) || mein && o.t.includes('zust')) aus.push({ id: x.k + ':' + x.id, a: x.a, b: x.b, o: x.o, t: mein ? 'Dein Programm: ' + x.t : x.t + (x.k === 'treff' && x.n ? ' (' + x.n + ')' : ''), d: text([x.zu, x.da, x.x, x.u]) });
+    for (const q of r) if (q.k === x.k + ':' + x.id) erinnern(x, q.tage, q.uhr, q.t || 'Denk an: ' + x.t);
+    if (x.k === 'dienst') o.d.forEach(t => erinnern(x, t, o.uhr, 'Vorbereiten: ' + (x.n || x.t) + ' am ' + tag(x)));
+    if (mein) o.z.forEach(t => erinnern(x, t, o.uhr, 'Vorbereiten: ' + x.t + ' am ' + tag(x)));
+  }
+  return aus;
 }
 
 const hexe = t => Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, t, Utilities.Charset.UTF_8).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
@@ -158,7 +195,7 @@ function eintragen(id, l, P, merk) {
   for (const x of l) {
     if (!x || !T.test(x.a) || !T.test(x.b) || x.a.length !== x.b.length) continue;
     const z = w => w.length > 10 ? { dateTime: w, timeZone: 'Europe/Berlin' } : { date: w }, h = hexe(JSON.stringify(x)), eid = 'rr' + hexe(String(x.id));
-    const e = { summary: String(x.t || '').slice(0, 200), location: String(x.o || '').slice(0, 200), description: String(x.d || '').slice(0, 3000), start: z(x.a), end: z(x.b), status: 'confirmed', transparency: x.a.length > 10 ? 'opaque' : 'transparent', extendedProperties: { private: { h: h } } };
+    const e = { summary: String(x.t || '').slice(0, 200), location: String(x.o || '').slice(0, 200), description: String(x.d || '').slice(0, 3000), start: z(x.a), end: z(x.b), status: 'confirmed', transparency: x.a.length > 10 && !x.frei ? 'opaque' : 'transparent', extendedProperties: { private: { h: h } } };
     if (da[eid] === h) { delete da[eid]; continue; }
     if (da[eid]) Calendar.Events.update(e, id, eid);
     else try { Calendar.Events.insert(Object.assign({ id: eid }, e), id); } catch (w) { if (!/already exists|duplicate|409/i.test(String(w))) throw w; Calendar.Events.update(e, id, eid); }
