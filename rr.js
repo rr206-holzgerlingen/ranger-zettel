@@ -88,7 +88,7 @@ window.RR = (() => {
     /* Die Verwaltung sieht alle Zugänge, Stammleiter die ihrer Stufe. Auf deren Abfrage wartet der Start nicht */
     const zg = (ich.admin || ich.sl) && new Promise(ok => horch(() => ich.admin ? fs.collection(store, 'zugang') : fs.query(fs.collection(store, 'zugang'), fs.where('stufe', '==', ich.sl)), q => { zug = new Map(q.docs.map(d => [d.data().person, { mail: d.id, ...d.data() }])); zugNeu.forEach(f => f()); ok() }, () => ok())); if (ich.admin) await zg;
     /* Nummer wie in firestore.rules bei match /regeln/. Kommt „verboten“, stehen in Firebase noch ältere Regeln */
-    if (ich.admin) fs.getDoc(pfad('regeln/v3')).catch(e => { if (verboten(e)) { regelnAlt = true; dispatchEvent(new Event('rr-offen')) } });
+    if (ich.admin) fs.getDoc(pfad('regeln/v4')).catch(e => { if (verboten(e)) { regelnAlt = true; dispatchEvent(new Event('rr-offen')) } });
     if (ich.admin || ich.sl) horch(() => ich.admin ? fs.collection(store, 'einladungen') : fs.query(fs.collection(store, 'einladungen'), fs.where('stufe', '==', ich.sl)), q => { einl = new Map(q.docs.map(d => [d.data().person, { code: d.id, ...d.data() }])); zugNeu.forEach(f => f()) }, e => { if (ich.admin && verboten(e)) { regelnAlt = true; dispatchEvent(new Event('rr-offen')) } });
     horch(() => pfad('einstellungen/drive'), q => { ablage = q.data()?.url || ''; dispatchEvent(new Event('rr-ablage')) }, () => { });
     tor(''); fertig();
@@ -176,7 +176,10 @@ window.RR = (() => {
           /* Nur abfragen, was die Regeln erlauben: eigenes Team, dazu die Stufe des Stammleiters */
           const F = [ich.team && ['team', ich.team], ich.sl && ['stufe', ich.sl]].filter(Boolean), T = F.map(() => null);
           if (!F.length) { ok({ docs: [] }); return }
-          F.forEach(([k, w], i) => horch(() => fs.query(K(), fs.where(k, '==', w)), s => { T[i] = s.docs; if (T.every(Boolean)) ok({ docs: [...new Map(T.flat().map(d => [d.id, doc(d)])).values()] }) }, no));
+          /* Dazu, was andere Teams mit uns teilen. Klappt das nicht (alte Regeln), läuft alles andere trotzdem */
+          let G = []; const los = () => { if (T.every(Boolean)) ok({ docs: [...new Map([...G, ...T.flat()].map(d => [d.id, doc(d)])).values()] }) };
+          if (ich.team) horch(() => fs.query(K(), fs.where('mit', 'array-contains', ich.team)), s => { G = s.docs; los() }, () => { });
+          F.forEach(([k, w], i) => horch(() => fs.query(K(), fs.where(k, '==', w)), s => { T[i] = s.docs; los() }, no));
         } else if (c === 'teams') horch(K, s => { teams = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); ok({ docs: s.docs.map(doc) }) }, no);
         else if (c === 'leiter') {
           let letzt = null; const los = () => letzt && ok({ docs: letzt.map(d => { const z = zug?.get(d.id); return { id: d.id, data: () => ({ ...d.data(), ...(z && { mail: z.mail, seit: z.seit, eingeladen: z.eingeladen }) }) } }) });

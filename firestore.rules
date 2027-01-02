@@ -66,11 +66,14 @@ service cloud.firestore {
       allow create, delete: if admin();
       allow update: if admin() || (drin() && nur(['aufgaben'])) || (hat() && z().sl != '' && nur(['zl', 'gem']));
     }
-    // Pläne: lesen das eigene Team und der Stammleiter der Stufe, schreiben nur das eigene Team
+    // Pläne: lesen das eigene Team, der Stammleiter der Stufe und Teams, mit denen der Plan geteilt ist (mit).
+    // Schreiben darf das eigene Team. Eingeladene Teams (zus) dürfen den Inhalt mit bearbeiten, aber nicht, wem er gehört und mit wem er geteilt ist
     match /plaene/{id} {
-      allow read: if hat() && (resource.data.team == z().team || (z().sl != '' && resource.data.stufe == z().sl));
+      allow read: if hat() && (resource.data.team == z().team || (z().sl != '' && resource.data.stufe == z().sl) || (z().team != '' && z().team in resource.data.mit));
       allow create: if hat() && z().team != '' && request.resource.data.team == z().team;
-      allow update: if hat() && z().team != '' && resource.data.team == z().team && request.resource.data.team == z().team;
+      allow update: if (hat() && z().team != '' && resource.data.team == z().team && request.resource.data.team == z().team)
+        || (hat() && z().team != '' && z().team in resource.data.get('mit', []) && z().team in resource.data.get('zus', [])
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['team', 'termin', 'mit', 'zus', 'arch', 'av']));
       allow delete: if hat() && z().team != '' && resource.data.team == z().team;
     }
     // Andacht teilt der Stammleiter der Stufe ein, Lobpreis jeder Stammleiter. Absagen darf die eingeteilte Person
@@ -98,7 +101,7 @@ service cloud.firestore {
       allow delete: if admin();
     }
     // Daran erkennt die App, ob diese Fassung schon eingetragen ist
-    match /regeln/v3 {
+    match /regeln/v4 {
       allow get: if admin();
     }
     match /einstellungen/{id} {
